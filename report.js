@@ -22,14 +22,14 @@ const plateReady = (async () => {
 // One shot from start to finish: the robot comes together on its starting line, the field appears around it, and film.js plays the match.
 // len is the scroll length in screens. to is the moment of the film where the beat ends (null while the robot is being built).
 const BEATS = [
-  { len: .8 },
-  { len: 1.5, h: 'It starts as 130 made parts', t: 'Seven mechanisms, worked out in CAD down to every hole. This is that model.' },
-  { len: 1.4, h: 'It folds under 42 inches', t: 'Then three stages slide out of each other, and the wrist rides 66 inches up to the top level of the reef.' },
-  { len: 1.3, to: 'coral+', h: 'The match starts', t: 'No driver yet. It leaves the line and puts its first coral on the top level in 1.9 seconds. That is 10 points.' },
-  { len: 1.5, to: 'teleop', h: 'It clears the ball', t: 'The claw pulls the algae off the same face, which opens two more branches. The ball goes in the net for 4.' },
-  { len: 2.3, to: 'climb', h: 'Then trip after trip', t: 'Station, reef, station. The driver holds one button at a time, and the robot lines itself up.' },
-  { len: 2, to: 'done', h: 'And it leaves the floor', t: 'It backs onto the deep cage, the fork swings up, and two winches lift the whole robot. 12 points, held by steel after the power goes off.' },
-  { len: .5 },
+  { len: .8, sec: 1 },
+  { len: 1.5, sec: 2.8, h: 'It starts as 130 made parts', t: 'Seven mechanisms, worked out in CAD down to every hole.' },
+  { len: 1.4, sec: 2.6, h: 'It folds under 42 inches', t: 'Then the wrist rides 66 inches up to the top of the reef.' },
+  { len: 1.3, sec: 2.6, to: 'coral+', h: 'The match starts', t: 'No driver yet. The first coral is on the top level in 1.9 seconds.' },
+  { len: 1.5, sec: 2.8, to: 'teleop', h: 'It clears the ball', t: 'That opens two more branches, and the ball is worth 4 in the net.' },
+  { len: 2.3, sec: 4.2, to: 'climb', h: 'Then trip after trip', t: 'The driver holds one button and the robot lines itself up. Sped up here.' },
+  { len: 2, sec: 3.6, to: 'done', h: 'And it leaves the floor', t: 'Two winches lift the whole robot. 12 points, held after the power goes off.' },
+  { len: .5, sec: .6 },
 ];
 BEATS[7].h = BEATS[6].h; BEATS[7].t = BEATS[6].t;
 const EDGE = BEATS.reduce((a, b) => [...a, a[a.length - 1] + b.len], [0]), LEN = EDGE[BEATS.length];
@@ -42,8 +42,10 @@ function curve(X, Y) {
 // the camera: place on the scroll, angle round, angle up, distance, height it looks at, how closely it follows the robot
 const CAM = [[0, 202, 16, 285, 46, 1], [.8, 220, 15, 270, 44, 1], [2.1, 300, 12, 135, 23, 1], [3.1, 252, 9, 235, 50, 1], [3.7, 246, 13, 270, 46, 1], [4.6, 262, 17, 300, 40, .75], [5.6, 250, 16, 310, 44, .8], [6.7, 292, 25, 320, 34, .75], [8.2, 298, 26, 320, 34, .75], [9.3, 236, 12, 225, 34, 1], [10.8, 216, 4, 180, 30, 1]];
 const camAt = [1, 2, 3, 4, 5].map(n => curve(CAM.map(c => c[0]), CAM.map(c => c[n])));
-let film = null, clock = null, pos = -1, lastT = 0, drawn = '', auto = false, slow = 0;
-$('story').style.setProperty('--len', LEN + 1);
+let film = null, clock = null, pos = -1, lastT = 0, drawn = '', auto = false, slow = 0, run = 0;
+$('story').style.setProperty('--len', LEN * .6 + 1);   // how many screens tall the scroll is
+// "Play it for me" goes by the clock, so a slow phone drops frames and still finishes on time
+const SECS = BEATS.reduce((a, b) => [...a, a[a.length - 1] + b.sec], [0]), reel = curve(SECS, EDGE), unreel = q => { let a = 0, b = SECS[BEATS.length]; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; reel(m) < q ? a = m : b = m; } return a; };
 $('beats').insertAdjacentHTML('beforeend', BEATS.slice(1, 7).map((b, i) => `<div class="beat run"><h2>${b.h}</h2><p>${b.t}</p></div>`).join(''));
 const beatEls = all('.beat', $('beats'));
 function makeFilm() {
@@ -62,16 +64,15 @@ function shoot(q) {   // draws the moment q, in screens of scrolling
 }
 // The picture glides toward where the page is, so a click of the mouse wheel is a glide and not a jump.
 function story(now, force) {
-  const r = $('story').getBoundingClientRect(), pin = $('story').firstElementChild.offsetHeight, room = r.height - pin, dt = Math.min(100, now - lastT || 16); lastT = now;
-  if (auto) { const left = room + r.top - 60; if (left < 2) playStory(false); else scrollBy(0, Math.min(left, carry(dt * room / 46000))); }
+  const r = $('story').getBoundingClientRect(), pin = $('story').firstElementChild.offsetHeight, room = r.height - pin, dt = Math.min(400, now - lastT || 16); lastT = now;
+  if (auto) { run += dt / 1000; scrollTo(0, scrollY + r.top - 60 + room * reel(run) / LEN); if (run >= SECS[BEATS.length]) playStory(false); }
   const goal = Math.max(0, Math.min(1, (60 - $('story').getBoundingClientRect().top) / room)) * LEN, was = pos;
-  pos = force || calm.matches || pos < 0 ? goal : Math.abs(goal - pos) < .0006 ? goal : pos + (goal - pos) * (1 - Math.exp(-dt / 130)); if (pos === was && !force) return;
+  pos = force || calm.matches || pos < 0 ? goal : Math.abs(goal - pos) < .0006 ? goal : pos + (goal - pos) * (1 - Math.exp(-dt / 90)); if (pos === was && !force) return;
   $('meter').style.width = pos / LEN * 100 + '%'; let i = 0; while (i < BEATS.length - 1 && pos > EDGE[i + 1]) i++; i = Math.min(i, 6); beatEls.forEach((e, n) => e.classList.toggle('on', n === i));
   if (!st || !st.ready() || !film || (r.bottom < 0 && !force)) return; shoot(pos);
   if (!force && dt > 30) { if (++slow === 25) st.quality(1); } else if (slow > 0 && slow < 25) slow -= .5;   // a slow computer gets a softer picture and keeps moving
 }
-let spare = 0; const carry = v => { spare += v; const n = Math.floor(spare); spare -= n; return n; };   // browsers scroll by whole pixels
-function playStory(go) { auto = go; $('watch').textContent = go ? 'Stop' : 'Play it for me'; $('watch').classList.toggle('going', go); }
+function playStory(go) { auto = go; if (go) run = pos >= LEN - .3 ? 0 : unreel(Math.max(0, pos)); $('watch').textContent = go ? 'Stop' : 'Play it for me'; $('watch').classList.toggle('going', go); }
 $('watch').hidden = calm.matches; $('watch').onclick = () => playStory(!auto);
 ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, e => { if (auto && !(e.target.closest && e.target.closest('#watch'))) playStory(false); }, { passive: true }));
 $('skip').onclick = e => { e.preventDefault(); $('chapters').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); $('chapters').focus({ preventScroll: true }); };
