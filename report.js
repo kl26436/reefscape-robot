@@ -60,7 +60,10 @@ function shoot(q) {   // draws the moment q, in screens of scrolling
   const key = f.scored.length + f.balls.join(''); if (key !== drawn) { drawn = key; st.scored(f.scored); st.algae(f.balls); }
   st.cage(f.cage && f.psi < 89 && f.tray > 80 ? f.cage.y * IN : null, f.lift > 0 ? f.psi : 0, f.lift);
   const c = camAt.map(g => g(q)), thin = innerWidth < 700, o = { az: c[0], el: c[1], d: c[2], y: c[3], x: mix(176.75, f.lx * IN, c[4]), z: -mix(158.5, f.ly * IN, c[4]) };
-  if (thin) { o.y += 34 * (1 - part01(q, 1, 2.1)); if (q > 3.7) { o.x = mix(o.x, x, .6); o.z = mix(o.z, -y, .6); } } st.side(thin ? 0 : .15); st.look(o);
+  if (thin && q > 3.1) { const k = .6 * part01(q, 3.1, 3.75); o.x = mix(o.x, x, k); o.z = mix(o.z, -y, k); } const pin = $('beats').offsetHeight; st.side(thin ? 0 : .15, thin ? 75 / pin : 0); st.look(o);
+  if (thin && q < 3.75) {   // on a phone the robot is centered in the space the words leave free
+    const title = beatEls[0], t = part01(q, EDGE[1] * .55, EDGE[1]), low = beatEls[1].offsetTop - 14; st.fit([18, mix(title.offsetTop + title.offsetHeight + 12, 18, t), innerWidth - 18, mix($('watch').offsetTop - 14, low, t)], 1 - part01(q, 3.1, 3.75));
+  }
 }
 // The picture glides toward where the page is, so a click of the mouse wheel is a glide and not a jump.
 function story(now, force) {
@@ -68,7 +71,7 @@ function story(now, force) {
   if (auto) { run += dt / 1000; scrollTo(0, scrollY + r.top - 60 + room * reel(run) / LEN); if (run >= SECS[BEATS.length]) playStory(false); }
   const goal = Math.max(0, Math.min(1, (60 - $('story').getBoundingClientRect().top) / room)) * LEN, was = pos;
   pos = force || calm.matches || pos < 0 ? goal : Math.abs(goal - pos) < .0006 ? goal : pos + (goal - pos) * (1 - Math.exp(-dt / 90)); if (pos === was && !force) return;
-  $('meter').style.width = pos / LEN * 100 + '%'; let i = 0; while (i < BEATS.length - 1 && pos > EDGE[i + 1]) i++; i = Math.min(i, 6); beatEls.forEach((e, n) => e.classList.toggle('on', n === i));
+  $('meter').style.width = pos / LEN * 100 + '%'; let i = 0; while (i < BEATS.length - 1 && pos > EDGE[i + 1]) i++; i = Math.min(i, 6); beatEls.forEach((e, n) => e.classList.toggle('on', n === i && !(i === 0 && innerWidth < 700 && pos > EDGE[1] * .5)));   // on a phone the title leaves first, so the robot can rise into its place
   if (!st || !st.ready() || !film || (r.bottom < 0 && !force)) return; shoot(pos);
   if (!force && dt > 30) { if (++slow === 25) st.quality(1); } else if (slow > 0 && slow < 25) slow -= .5;   // a slow computer gets a softer picture and keeps moving
 }

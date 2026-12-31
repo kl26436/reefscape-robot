@@ -44,7 +44,7 @@
     shadow.position.z = 0.3; root.add(shadow);
 
     var S = [], GG = [], M = {}, meshes = [], samples = {}, dirty = true, loaded = false;
-    var state = { c: 0, th: -90, psi: 90, tray: 0, apart: 0 }, place = { x: 0, y: 0, h: 0, tip: 0, lift: 0 }, side = 0;
+    var state = { c: 0, th: -90, psi: 90, tray: 0, apart: 0 }, place = { x: 0, y: 0, h: 0, tip: 0, lift: 0 }, side = 0, rise = 0;
     GROUPS.forEach(function (g) { M[g] = new T.Matrix4(); });
 
     function apply() {
@@ -78,10 +78,32 @@
     function aim() {
       var a = cam.az * D2R, e = cam.el * D2R;
       var cw = canvas.clientWidth, ch = canvas.clientHeight;
-      if (side && cw) camera.setViewOffset(cw, ch, -cw * side, 0, cw, ch); else if (camera.view) { camera.view = null; if (cw) camera.aspect = cw / ch; camera.updateProjectionMatrix(); }
+      if ((side || rise) && cw) camera.setViewOffset(cw, ch, -cw * side, ch * rise, cw, ch); else if (camera.view) { camera.view = null; if (cw) camera.aspect = cw / ch; camera.updateProjectionMatrix(); }
       var d = cam.d * (camera.aspect < 0.9 ? 0.9 / camera.aspect : 1);   // step back on narrow screens
       camera.position.set(cam.x + d * Math.cos(e) * Math.cos(a), cam.y + d * Math.sin(e), cam.z + d * Math.cos(e) * Math.sin(a));
       camera.lookAt(cam.x, cam.y, cam.z); dirty = true;
+    }
+    // Where the robot lands on the canvas, in pixels: left, top, right, bottom.
+    var cv = new T.Vector3();
+    function shadowBox() {
+      var b = [1e9, 1e9, -1e9, -1e9], w = canvas.clientWidth, h = canvas.clientHeight; camera.updateMatrixWorld();
+      meshes.forEach(function (m) {
+        var g = m.geom.boundingBox || (m.geom.computeBoundingBox(), m.geom.boundingBox);
+        for (var i = 0; i < 8; i++) {
+          cv.set(i & 1 ? g.max.x : g.min.x, i & 2 ? g.max.y : g.min.y, i & 4 ? g.max.z : g.min.z).applyMatrix4(m.mesh.matrixWorld).project(camera);
+          var x = (cv.x + 1) / 2 * w, y = (1 - cv.y) / 2 * h; b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
+        }
+      });
+      return b;
+    }
+    // Put the whole robot in the middle of a box on the canvas. k from 0 to 1 is how strictly: 0 leaves the camera as look() set it.
+    function fit(box, k) {
+      var w = canvas.clientWidth, h = canvas.clientHeight, d0 = cam.d, s0 = side, r0 = rise, b; if (!w || !k) return;
+      side = rise = 0; root.updateMatrixWorld(true);
+      for (var n = 0; n < 3; n++) { aim(); b = shadowBox(); cam.d *= Math.max((b[2] - b[0]) / (box[2] - box[0]), (b[3] - b[1]) / (box[3] - box[1])); }
+      aim(); b = shadowBox();
+      var s = ((box[0] + box[2]) - (b[0] + b[2])) / 2 / w, r = ((b[1] + b[3]) - (box[1] + box[3])) / 2 / h;
+      cam.d = d0 + (cam.d - d0) * k; side = s0 + (s - s0) * k; rise = r0 + (r - r0) * k; aim();
     }
     function view(to, ms) {
       var from = Object.assign({}, cam), end = Object.assign({ x: 0, z: 0 }, to), t0 = performance.now();
@@ -360,7 +382,7 @@
       // jump the camera without easing, for scrolling
       look: function (o) { anim = null; Object.assign(cam, o); aim(); },
       // slide the picture sideways, as a share of its width, to leave room for words
-      side: function (v) { side = v; aim(); },
+      side: function (v, up) { side = v; rise = up || 0; aim(); }, fit: fit,
       build: build1, buildStep: buildStep, endBuild: endBuild, number: number,
       load: load, pose: pose, view: view, focus: focus, mode: setMode, measure: measure, state: state,
       ready: function () { return loaded; },
