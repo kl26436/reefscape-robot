@@ -1,0 +1,207 @@
+{
+"D-201": [
+"files/dxf/D-201_belly_pan_0.063.dxf"
+],
+"E-104": [
+"files/dxf/E-104_brace_foot_gusset_0.188.dxf"
+],
+"E-108": [
+"files/stl/E-108_up_stop_block.stl"
+],
+"E-109": [
+"files/stl/E-109_home_switch_post.stl"
+],
+"E-110": [
+"files/stl/E-110_rest_pad_1_25_x_1_00_x_0_25.stl"
+],
+"E-111": [
+"files/stl/E-111_cable_chain_bracket.stl"
+],
+"E-203": [
+"files/dxf/E-203_chain_bracket_0.188.dxf"
+],
+"E-206": [
+"files/dxf/E-206_cap_plate_stage_A_0.188.dxf"
+],
+"E-210": [
+"files/stl/E-110_rest_pad_1_25_x_1_00_x_0_25.stl"
+],
+"E-306": [
+"files/dxf/E-306_cap_plate_stage_B_0.188.dxf"
+],
+"E-310": [
+"files/stl/E-110_rest_pad_1_25_x_1_00_x_0_25.stl"
+],
+"E-403": [
+"files/dxf/E-403_pivot_plate_0.250.dxf"
+],
+"E-406": [
+"files/dxf/E-406_cable_chain_arm_0.188.dxf"
+],
+"E-502": [
+"files/dxf/E-502_shaft_bearing_plate_0.188.dxf"
+],
+"E-503": [
+"files/dxf/E-503_idler_plate_outer_0.188.dxf"
+],
+"E-504": [
+"files/dxf/E-504-L_gearbox_plate_0.250.dxf",
+"files/dxf/E-504-R_gearbox_plate_0.250.dxf"
+],
+"E-506": [
+"files/dxf/E-506_idler_plate_inner_0.188.dxf"
+],
+"E-508": [
+"files/stl/E-508_spacer.stl"
+],
+"E-509": [
+"files/stl/E-509_spacer.stl"
+],
+"E-510": [
+"files/stl/E-510_spacer.stl"
+],
+"E-511": [
+"files/stl/E-511_spacer.stl"
+],
+"W-104": [
+"files/dxf/W-104_60T_25_sprocket_0.090.dxf"
+],
+"W-105": [
+"files/dxf/W-105_wrist_drive_plate_0.250.dxf"
+],
+"C-101": [
+"files/dxf/C-101_claw_plate_0.125.dxf"
+],
+"C-104": [
+"files/stl/C-104_spacer_1_2_hex_bore_x_0_60.stl"
+],
+"C-105": [
+"files/stl/C-105_algae_sensor_bracket.stl"
+],
+"W-103": [
+"files/stl/W-103_spacer_1_2_hex_bore_x_2_33.stl"
+],
+"W-201": [
+"files/dxf/W-201_side_plate_0.125.dxf"
+],
+"W-202": [
+"files/dxf/W-202_floor_0.125_polycarbonate.dxf"
+],
+"W-207": [
+"files/stl/W-207_spacer_1_2_hex_bore_x_2_73.stl"
+],
+"W-208": [
+"files/stl/W-208_spacer_1_2_hex_bore_x_1_50.stl"
+],
+"W-211": [
+"files/stl/W-211_spacer_1_2_hex_bore_x_0_85.stl"
+],
+"W-212": [
+"files/stl/W-212_cable_post.stl"
+],
+"W-213": [
+"files/stl/W-213_coral_sensor_bracket.stl"
+],
+"W-302": [
+"files/dxf/W-302_encoder_plate_0.188.dxf"
+],
+"W-304": [
+"files/stl/W-304_cable_anchor.stl"
+],
+"F-105": [
+"files/dxf/F-105_foot_gusset_0.188.dxf"
+],
+"F-107": [
+"files/stl/F-107_mid_saddle.stl"
+],
+"F-108": [
+"files/stl/F-108_rear_saddle.stl"
+],
+"F-110": [
+"files/dxf/F-110_mid_pivot_plate_0.188.dxf"
+],
+"F-111": [
+"files/dxf/F-111_rear_pivot_plate_0.188.dxf"
+],
+"F-112": [
+"files/dxf/F-112_drop_link_0.188.dxf"
+],
+"F-113": [
+"files/dxf/F-113_latch_hook_0.188.dxf"
+],
+"F-115": [
+"files/stl/F-115_servo_block.stl"
+],
+"F-116": [
+"files/stl/F-116_servo_block.stl"
+],
+"F-201": [
+"files/dxf/F-201_tray_0.125_polycarbonate.dxf"
+],
+"F-202": [
+"files/dxf/F-202_wall_0.125_polycarbonate.dxf"
+],
+"CL-101": [
+"files/dxf/CL-101_tower_plate_0.188.dxf"
+],
+"CL-201": [
+"files/dxf/CL-201_arm_plate_0.188.dxf"
+],
+"CL-203": [
+"files/dxf/CL-203_gate_finger_0.188.dxf"
+],
+"CL-204": [
+"files/stl/CL-204_rope_track.stl"
+],
+"CL-205": [
+"files/stl/CL-205_gate_block.stl"
+],
+"CL-208": [
+"files/stl/CL-208_deploy_spring_hub.stl"
+],
+"CL-209": [
+"files/stl/CL-209_axle_spacer.stl"
+],
+"CL-305": [
+"files/stl/CL-305_servo_block.stl"
+],
+"CL-309": [
+"files/stl/CL-309_pawl_thrust_washer.stl"
+],
+"CL-310": [
+"files/stl/CL-310_ratchet_wheel_spacer.stl"
+],
+"CL-311": [
+"files/stl/CL-311_pawl_link.stl"
+],
+"CAM-101": [
+"files/stl/CAM-101_camera_tower.stl"
+],
+"EL-BRK-P": [
+"files/stl/EL-BRK-P_breaker_plate.stl"
+],
+"EL-RAD-P": [
+"files/dxf/EL-RAD-P_radio_plate_0.125_6061.dxf"
+],
+"EL-RIO-P": [
+"files/dxf/EL-RIO-P_roborio_adapter_plate_0.125_polycarbonate.dxf"
+],
+"EL-SB": [
+"files/stl/EL-SB_50_p_connector_bracket.stl"
+],
+"EL-TIE": [
+"files/stl/EL-TIE_cable_tie_mount.stl"
+],
+"SP-HEX-0.125": [
+"files/stl/SP-HEX-0.125_spacer_1_2_hex_bore_x_0_125.stl"
+],
+"SP-RND-0.125": [
+"files/stl/SP-RND-0.125_spacer_3_8_od_x_0_125.stl"
+],
+"SP-RND-0.25": [
+"files/stl/SP-RND-0.25_spacer_3_8_od_x_0_25.stl"
+],
+"SP-RND-0.50": [
+"files/stl/SP-RND-0.50_spacer_1_2_od_x_0_50.stl"
+]
+}

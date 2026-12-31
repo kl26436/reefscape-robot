@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4206 Robo Vikes: REEFSCAPE robot report</title>
+<meta name="description" content="How 4206 Robo Vikes designed a robot for REEFSCAPE, the 2025 FRC game, and why: strategy, a moving 3D robot, CAD, math, build steps and code.">
+<meta property="og:title" content="4206 Robo Vikes: REEFSCAPE robot report">
+<meta property="og:description" content="The robot we designed for the 2025 FRC game, and why. Interactive 3D, CAD files, drawings and code.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231846b8%27/%3E%3Cpath d=%27M7 8l9 17 9-17%27 fill=%27none%27 stroke=%27%23ffc917%27 stroke-width=%275%27/%3E%3C/svg%3E">
+<meta name="claude:search" content="4206 Robo Vikes report on their REEFSCAPE robot, the 2025 FRC game: game strategy, human player ideas with animations, robot type, a moving 3D concept robot, design, CAD, math, manufacturing, step-by-step assembly, wiring and code in eight chapters. Readers scroll through a match in 3D, plan a match for three robots, build the robot one step at a time and watch simulated autos. Yellow, blue and black.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Saira:wght@600;800&display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="brand.js"></script>
+</head>
+<body>
+<p class="sample" data-brand-text="strip"></p>
+<header class="bar">
+  <a class="name" href="#home"><b data-brand-text="number"></b> <span data-brand-text="name"></span></a>
+  <nav id="nav" aria-label="Chapters">
+    <a href="#game">Game</a><a href="#type">Robot type</a><a href="#concept">Concept</a><a href="#design">Design</a><a href="#cad">CAD</a><a href="#math">Math</a><a href="#build">Build</a><a href="#code">Code</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<article data-view="home">
+  <section class="story" id="story" aria-label="The robot plays a match as you scroll">
+    <div class="pin">
+      <div class="slot" data-slot="home"></div>
+      <div class="in beats" id="beats">
+        <div class="beat title"><h1 class="team"><b data-brand-text="number"></b><span data-brand-text="name"></span></h1><p class="tag" data-brand-text="line"></p><p class="cue">Scroll to build it and play a match. <a href="#chapters" id="skip">Skip to the chapters</a></p></div>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    </div>
+  </section>
+  <section class="in chapters" id="chapters" aria-label="Chapters" tabindex="-1">
+    <a href="#game"><b>Game</b><span>The top level is always open, so the trip sets the score.</span><em>Plan a match</em></a>
+    <a href="#type"><b>Robot type</b><span>One layout covers every job we ranked as a must.</span><em>Rank the jobs</em></a>
+    <a href="#concept"><b>Concept</b><span>Coral goes in the back and out the front.</span><em>Drive the concept</em></a>
+    <a href="#design"><b>Design</b><span>The layout held up. Seven details did not.</span><em>See each mechanism</em></a>
+    <a href="#cad"><b>CAD</b><span>The design is finished, and it is 1.5 lb too heavy.</span><em>Take it apart</em></a>
+    <a href="#math"><b>Math</b><span>With the elevator up, half a g is enough to tip it over.</span><em>Tip it over</em></a>
+    <a href="#build"><b>Build</b><span>130 parts, and an order that cannot be shuffled.</span><em>Put it together</em></a>
+    <a href="#code"><b>Code</b><span>It puts three coral on the top level by itself, in simulation.</span><em>Watch it run</em></a>
+  </section>
+  <section class="in">
+    <h2>Take the files</h2>
+    <p class="dls"><a class="dl" href="files/step/reefscape_robot_complete.step" download>Whole robot, STEP <small>33 MB</small></a><a href="#cad" data-to="cadfiles">All CAD and drawings</a><a href="https://github.com/kl26436/ClaudeBot">Robot code on GitHub</a></p>
+  </section>
+  <section class="in sure">
+    <h2>How sure are we?</h2>
+    <p>The strategy chapters use only what a team knows in kickoff week: the manual, the field drawings and past games. Every important number says where it came from. Nothing on this robot has been tested yet.</p>
+    <dl>
+      <div><dt><i class="k calc">Calculated</i></dt><dd>Worked out by hand or in a script from catalog data.</dd></div>
+      <div><dt><i class="k model">Modeled</i></dt><dd>Measured on the CAD: weights, clearances, reach.</dd></div>
+      <div><dt><i class="k guess">Assumed</i></dt><dd>A guess that still needs measuring.</dd></div>
+      <div><dt><i class="k test">Tested</i></dt><dd>Seen on real parts.</dd></div>
+    </dl>
+  </section>
+</article>
+
+<!-- ============ GAME ============ -->
+<article data-view="game" hidden>
+  <header class="in top">
+    <h1>The top level is always open, so the trip sets the score</h1>
+    <p class="lead">Each alliance scores lengths of pipe, called coral, on a reef with 36 branches. The best branches are never blocked and the stations never run out, so scoring comes down to one thing: how long each trip takes.</p>
+  </header>
+  <section class="in facts">
+    <h2>The game in one minute</h2>
+    <dl>
+      <div><dt>Coral</dt><dd>A 11⅞ in length of 4 in pipe. It goes in a trough at the bottom of the reef, L1, or on one of 36 branches at three heights, L2 to L4. One coral a branch.</dd></div>
+      <div><dt>Algae</dt><dd>A 16¼ in rubber ball. Six start wedged in each reef and block the branches around them. Three more sit on coral near each alliance wall.</dd></div>
+      <div><dt>Where balls go</dt><dd>The processor, for 6 points, or the net over the barge, for 4. A processed ball rolls out to the other alliance's human player, who may throw it.</dd></div>
+      <div><dt>Where coral comes from</dt><dd>Two stations beside our wall, one coral loaded in each robot, and three on the floor.</dd></div>
+      <div><dt>The end</dt><dd>Park under the barge, or hang from a shallow or deep cage.</dd></div>
+      <div><dt>The limits</dt><dd>One coral and one ball at a time. Reach no more than 18 in past the frame. Start under 42 in tall and under 115 lb.</dd></div>
+    </dl>
+  </section>
+  <section class="play">
+    <div class="in split">
+      <div class="mapbox"><svg id="map" viewBox="-6 -8 380 331" role="img" aria-label="Our half of the field from above, with the reef, two coral stations, the processor and the net"></svg></div>
+      <div class="panel">
+        <h2>Move the coral</h2>
+        <div class="picks" id="layers" role="group" aria-label="What the map shows"><button type="button" data-l="trip" aria-pressed="true">The trip</button><button type="button" data-l="safe" aria-pressed="false">Where defenders can hit us</button><button type="button" data-l="floor" aria-pressed="false">Coral on the carpet</button></div>
+        <div id="tripctl"><p>Drag the yellow circle to where the robot picks its coral up. It starts at the station.</p>
+        <label class="sl">Station to reef <input type="range" id="mapdrag" min="0" max="100" value="0"></label>
+        <label class="ck"><input type="checkbox" id="moving"> Pick up without stopping, 1 s faster</label></div>
+        <div id="mapsay" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section class="in"><p class="so"><strong>Why the gain is not bigger.</strong> Halving the drive does not halve the trip. Picking up, lining up and letting go take about 4 s wherever the coral is, so after the drive is short, handling is the next thing to speed up.</p>
+  <p class="small"><i class="k guess">Assumed</i> 14 ft/s² up to 9 ft/s, 1.5 s to pick up and 2.5 s to score, over 115 s of teleop. Distances come from the field drawings.</p></section>
+  <section class="play" id="fast">
+    <div class="in split even">
+      <div>
+        <h2>How fast is fast enough?</h2>
+        <p>Start from everything there is to score. Our reef has 36 branches and our side has 9 balls, so 45 pieces. Three good autos take care of about 10. That leaves 35 for teleop.</p>
+        <p>One of the three robots will be slower, or busy with balls and defense. An extremely competitive robot has to be able to do half of the 35 itself: <strong>17 pieces, or one every 6.8 s</strong>. Our first plan was one every 7.7 s. Pick a target and see what is left for handling.</p>
+        <label class="sl">Pieces we want to score in teleop <output id="o-want"></output><input type="range" id="want" min="6" max="30" step="1" value="17"></label>
+      </div>
+      <div><div id="budget"></div><p class="verdict" id="wantsay" aria-live="polite"></p><p class="small"><i class="k calc">Calculated</i> with the same driving as the map. It allows 20 s for the climb. <i class="k guess">Assumed</i> 10 pieces in auto and a full reef, which is as good as an alliance can do.</p></div>
+    </div>
+  </section>
+  <section class="in">
+    <h2>How long is each trip?</h2>
+    <div class="scroll"><table class="tw"><thead><tr><th>Trip</th><th>Distance</th><th>What it means</th></tr></thead><tbody>
+      <tr><td>Station to its two nearest reef faces</td><td>11 to 12 ft</td><td>About 2 s each way. Picking up and letting go matter as much as top speed</td></tr>
+      <tr><td>Station to the far faces</td><td>15 to 18 ft</td><td>Fill the near faces first</td></tr>
+      <tr><td>Reef to processor</td><td>8 to 11 ft</td><td>A cheap detour from the faces on that side</td></tr>
+      <tr><td>Back faces of the reef to the net</td><td>8 ft</td><td>Cheap from the back, expensive from a station</td></tr>
+      <tr><td>Starting line to the back reef face</td><td>6 ft</td><td>Any robot can drop its first coral in under 2 s</td></tr>
+    </tbody></table></div>
+    <p class="small">Measured on the field drawings, robot center to robot center.</p>
+  </section>
+  <section class="in top2"><h2>Half the reef starts locked</h2><p class="lead">Rubber balls called algae block 18 of the 36 branches. None of the blocked ones are on L4, so that is where a robot should score first.</p></section>
+  <section class="play">
+    <div class="in split">
+      <div class="slot" data-slot="game"></div>
+      <div class="panel">
+        <h2>Take the algae off</h2>
+        <p>Tap a ball on the reef or a button here. Watch which levels open.</p>
+        <div class="balls" id="balls"></div>
+        <div id="levels" class="levels"></div>
+        <p class="verdict" id="reefsay" aria-live="polite"></p>
+        <div class="row"><button type="button" id="cheap">Do just enough</button><button type="button" id="resetreef">Put them back</button></div>
+      </div>
+    </div>
+  </section>
+  <section class="in cols">
+    <div>
+      <h2>Why the balls matter so much</h2>
+      <p>A ball resting low blocks L2 and L3 on that face, four branches in all. A ball resting high blocks only the two L3 branches. Three faces start with each kind, so the match opens with 12 branches on L4, 6 on L2 and none on L3.</p>
+      <p>The coral ranking point needs 5 coral on every level. L3 is the problem: at two branches a ball, three balls have to come off before it is even possible.</p>
+      <p>There is a cheaper way. If both alliances put 2 algae in their own processors, only three levels are needed. L1, L2 and L4 need no algae removed from the reef at all, and 15 coral in place of 20. The catch is that the other alliance has to do it too.</p>
+    </div>
+    <figure><div id="reefside"></div><figcaption>One reef face from the side, drawn to scale. The ball changes with the last one you tapped.</figcaption></figure>
+  </section>
+  <section class="in">
+    <h2>Two ways to the coral ranking point</h2>
+    <div class="scroll"><table class="tw"><thead><tr><th>Route</th><th>Coral</th><th>Balls off the reef</th><th>The catch</th></tr></thead><tbody>
+      <tr><td>All four levels</td><td>20</td><td>3</td><td>Somebody has to spend about three trips on balls first</td></tr>
+      <tr class="hl"><td>L1, L2 and L4, with both alliances cooperating</td><td>15</td><td>None</td><td>Both alliances need 2 balls in their own processor. Agree on it before the match</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="play">
+    <div class="in split even">
+      <div>
+        <h2>What is a trip worth?</h2>
+        <p>Points per second tells you which jobs deserve the robot's time. Change how fast it drives and how long it takes to handle a piece.</p>
+        <label class="sl">Average driving speed <output id="o-speed"></output><input type="range" id="speed" min="3" max="12" step="0.5" value="6"></label>
+        <label class="sl">Pick up and line up <output id="o-hand"></output><input type="range" id="hand" min="1" max="8" step="0.25" value="4"></label>
+        <label class="ck"><input type="checkbox" id="thrower"> The other alliance has a good thrower</label>
+        <p class="small" id="throwsay">A ball in our processor rolls out to their human player, who can throw it into their own net for 4.</p>
+      </div>
+      <div><div id="worth" class="bars"></div><p class="small"><i class="k guess">Assumed</i> 5 seconds for the climb, and both sliders. Distances come from the field drawings.</p></div>
+    </div>
+  </section>
+  <section class="in cols">
+    <div>
+      <h2>Where the points are</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Action</th><th class="n">Auto</th><th class="n">Teleop</th></tr></thead>
+        <tbody>
+        <tr><td>Leave the starting line</td><td class="n">3</td><td class="n"></td></tr>
+        <tr><td>Coral in the trough, L1</td><td class="n">3</td><td class="n">2</td></tr>
+        <tr><td>Coral on L2</td><td class="n">4</td><td class="n">3</td></tr>
+        <tr><td>Coral on L3</td><td class="n">6</td><td class="n">4</td></tr>
+        <tr class="hl"><td>Coral on L4</td><td class="n">7</td><td class="n">5</td></tr>
+        <tr><td>Algae in the processor</td><td class="n">6</td><td class="n">6</td></tr>
+        <tr><td>Algae in the net</td><td class="n">4</td><td class="n">4</td></tr>
+        <tr><td>Park under the barge</td><td class="n"></td><td class="n">2</td></tr>
+        <tr><td>Hang from a shallow cage</td><td class="n"></td><td class="n">6</td></tr>
+        <tr class="hl"><td>Hang from a deep cage</td><td class="n"></td><td class="n">12</td></tr>
+        </tbody></table></div>
+    </div>
+    <div>
+      <h2>Six ranking points a match</h2>
+      <ul class="rp">
+        <li><b>3</b><span><strong>Win.</strong> A tie is worth 1.</span></li>
+        <li><b>1</b><span><strong>Auto.</strong> Every robot leaves the line and the alliance scores one coral.</span></li>
+        <li><b>1</b><span><strong>Coral.</strong> 5 on each level, or on three levels if both alliances cooperate.</span></li>
+        <li><b>1</b><span><strong>Barge.</strong> 14 points at the end. One deep climb and one parked partner does it.</span></li>
+      </ul>
+      <p class="small">These are the kickoff-day rules, because that is what a team has to work with on day one.</p>
+    </div>
+  </section>
+  <section class="play">
+    <div class="in split even">
+      <div>
+        <h2>Plan a match for three robots</h2>
+        <div id="robots" class="robots"></div>
+        <label class="sl">Time for one trip <output id="o-cyc"></output><input type="range" id="cyc" min="4" max="16" step="0.5" value="8"></label>
+        <label class="ck"><input type="checkbox" id="coop"> The other alliance cooperates</label>
+      </div>
+      <div><div id="levels2" class="bars"></div><p class="verdict" id="plansay" aria-live="polite"></p>
+      <p class="small"><i class="k calc">Calculated</i> for 115 s of teleop, plus 16 points for one deep climb and two parked robots. Autos, misses and defense are left out.</p></div>
+    </div>
+  </section>
+  <section class="in">
+    <h2>The plan we would bring to a match</h2>
+    <div class="scroll"><table class="tw">
+      <thead><tr><th></th><th>Robot 1</th><th>Robot 2</th><th>Robot 3</th></tr></thead>
+      <tbody>
+      <tr><th>Auto</th><td>Three coral on L4, right side</td><td>Three coral on L4, left side</td><td>One coral on L4 in the center, then the ball from that face</td></tr>
+      <tr><th>First minute</th><td>Fill L4 from the right station</td><td>Fill L4 from the left station</td><td>Take three low balls off. Two go in the processor</td></tr>
+      <tr><th>Second minute</th><td>L2 and L3 as they open</td><td>L2 and L3 as they open</td><td>L2 and L3, then the trough</td></tr>
+      <tr><th>Last 20 s</th><td>Deep climb</td><td>One more coral, then park</td><td>One more coral, then park</td></tr>
+      </tbody></table></div>
+    <div class="cols three"><div><h3>Why opposite stations?</h3><p>Two robots using one station wait for each other. The reef has faces on both sides, so neither has to cross the other's path.</p></div>
+    <div><h3>Why low balls first?</h3><p>A low ball opens four branches and a high one opens two. Three low balls make L3 worth five coral, which the ranking point needs.</p></div>
+    <div><h3>What if a robot breaks?</h3><p>Drop to L4 and the climb. They need no ball removed and no partner, and they are the best points per second.</p></div></div>
+  </section>
+  <section class="play">
+    <div class="in" id="ideas">
+      <div class="ideahead"><h2>Ideas that are easy to miss</h2>
+      <p>Some of the best ideas never come up, because nobody thinks of them or everyone assumes they are against the rules. For each one: what we would do about it, how it works, and the rule that allows it.</p>
+      <div class="picks" id="ideapick" role="group" aria-label="Ideas"></div></div>
+      <div class="split">
+        <div>
+          <div class="film" id="film"><svg id="ideadraw" viewBox="0 0 640 360" role="img"></svg><p id="nofilm">The animation goes here</p></div>
+          <div class="filmbar" id="filmbar"><button type="button" class="go" id="ideaplay">Play</button><input type="range" id="ideat" min="0" max="1000" value="0" aria-label="Time in the animation"></div>
+        </div>
+        <div id="idea" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section class="in">
+    <h2>What will defenders do?</h2>
+    <div class="scroll"><table class="tw"><thead><tr><th>The rule</th><th>What it means for us</th></tr></thead><tbody>
+      <tr><td>Nobody may touch us in our reef zone or barge zone (G427)</td><td>Lining up is safe, so a slow, careful score is fine</td></tr>
+      <tr><td>Only one defender may cross at a time (G421)</td><td>It can guard one station. Use the other one</td></tr>
+      <tr><td>The stations are not protected</td><td>This is where we get hit. Load fast, and be hard to push</td></tr>
+      <tr><td>Knocking coral off their reef hands them the coral ranking point (G410)</td><td>Never send a robot to their reef with anything sticking out</td></tr>
+      <tr><td>Touching their cage hands them the barge ranking point (G418, G428)</td><td>Stay away from their side of the barge</td></tr>
+      <tr><td>A robot may only throw coral from inside its reef zone (G412)</td><td>Robots cannot pass coral across the field. A human player can</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="in">
+    <h2>What past games already taught us</h2>
+    <p>No game is new in every part. These are the closest matches to each piece of this one, and what we took from them.</p>
+    <div class="scroll"><table class="tw"><thead><tr><th>In this game</th><th>We have seen it before</th><th>So we</th></tr></thead><tbody>
+      <tr><td>Score at three heights, up to 72 in</td><td>2018. <a href="https://www.robowranglers148.com/uploads/1/0/5/4/10542658/judges_pamphlet-compressed.pdf" target="_blank" rel="noopener">Team 148's</a> elevator reached 90 in in under half a second. 2023. <a href="https://cad.onshape.com/documents/9ba9c21c35a06156e891cb3f/w/dce427c99c4c237d6c20ed2c/e/5ad5e173df9a364f40c65ca7" target="_blank" rel="noopener">Team 1678</a> built three stages from bought bearing blocks and tube</td><td>Pick an elevator, and buy the bearing blocks</td></tr>
+      <tr><td>Load at a wall, over and over</td><td>2023. <a href="https://www.chiefdelphi.com/t/506115/45" target="_blank" rel="noopener">Team 254</a> grabbed cones from the station without stopping</td><td>Make the pickup work while the robot is still moving</td></tr>
+      <tr><td>A human player puts pieces on the field</td><td>2022. People rolled balls to robots in auto. 2024. <a href="https://media.team254.com/2024/10/8f2607a0-2024-Tech-Binder.pdf" target="_blank" rel="noopener">Team 254</a> passed rings up the field so nobody had to carry them</td><td>Ask whether the coral can make the long trip</td></tr>
+      <tr><td>Hang the robot at the end</td><td>2018. Team 148 used its scoring elevator to lift itself</td><td>Look for one mechanism that does two jobs</td></tr>
+      <tr><td>A few pieces decide who can score</td><td>2015. Center bins were won in the first second of auto</td><td>Know which balls we want off first, before the match</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="in">
+    <h2>What the game told us to build</h2>
+    <div class="scroll"><table class="tw"><thead><tr><th>We learned</th><th>So the robot must</th></tr></thead><tbody>
+      <tr><td>L4 pays the most and is never blocked</td><td>Reach 72 in and score there first</td></tr>
+      <tr><td>A deep climb is 12 points in about 5 s</td><td>Climb, and hold on after the power goes off</td></tr>
+      <tr><td>Auto is a ranking point the whole alliance shares</td><td>Leave the line and score one, every time</td></tr>
+      <tr><td>L3 is shut until three balls come off</td><td>Pull balls off the reef</td></tr>
+      <tr><td>The trip is the limit</td><td>Pick up and let go fast, and drive fast between</td></tr>
+      <tr class="hl"><td>A person may be able to send coral most of the way</td><td>Wait. Test the throw in week one, then decide on a floor pickup</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>The 8 s trip is an estimate. If real robots take 12, three of them cannot fill the reef, and raw speed matters more than balls. Throwing coral depends on a person and on real carpet, so nobody knows how far it goes until somebody throws one.</p></section>
+</article>
+
+<!-- ============ TYPE ============ -->
+<article data-view="type" hidden>
+  <header class="in top">
+    <h1>One layout covers every job we ranked as a must</h1>
+    <p class="lead">We listed every job the game offers, ranked each one, and asked which robot does the most with the fewest things to build. An elevator with a claw under its wrist wins. One question stays open, and a test in week one answers it: should the robot pick coral up off the floor?</p>
+  </header>
+  <section class="play">
+    <div class="in">
+      <div class="types" id="types"></div>
+      <div class="split even">
+        <div><h2>What matters most?</h2><p>Change a job's rank and the scores above move. These are the ranks we chose.</p><div id="jobs" class="jobs"></div></div>
+        <div>
+          <h2>How much can we build?</h2>
+          <label class="sl">Mechanisms we can finish in the season <output id="o-cap"></output><input type="range" id="cap" min="2" max="7" step="1" value="5"></label>
+          <p class="verdict" id="typesay" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="in">
+    <h2>What each job takes</h2>
+    <div class="scroll"><table class="tw"><thead><tr><th>Job</th><th>What it takes</th><th>The piece that does it</th></tr></thead><tbody>
+      <tr><td>Drive well, never break</td><td>A fast, low, tough base</td><td>Swerve drivebase</td></tr>
+      <tr><td>Score L4 from the station</td><td>Take coral in at the back, lift it 72 in, let go at the front</td><td>Funnel, three-stage elevator, wrist</td></tr>
+      <tr><td>Climb the deep cage</td><td>Grab the cage and lift the whole robot</td><td>Climber</td></tr>
+      <tr><td>Score one coral in auto</td><td>Start holding a coral, and know where the reef is</td><td>Wrist and camera</td></tr>
+      <tr><td>Pull algae off the reef</td><td>Grip a ball at two heights</td><td>Claw under the wrist</td></tr>
+      <tr><td>Score L2 and L3</td><td>The same wrist, lower down</td><td>Elevator and wrist</td></tr>
+      <tr><td>Put algae in the net</td><td>About 100 in of reach</td><td>Elevator and claw, already there</td></tr>
+      <tr class="hl"><td>Pick coral up off the floor</td><td>Rollers over the bumper, and something to turn the coral end-on</td><td>Nothing yet</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="play">
+    <div class="in" id="racebox"><h2>The same robot, two ways to get coral</h2><p>Both drive the same and handle a coral in the same 4 s. Only the pickup spot is different. The clock runs at six times normal speed.</p>
+      <div class="racewrap"><svg id="race" viewBox="0 0 630 334" role="img" aria-label="Two robots collecting coral side by side"></svg></div>
+      <div class="deck"><button type="button" class="go" id="racego">Race</button><p class="now" id="raceclock"></p></div></div>
+  </section>
+  <section class="in cols">
+    <div>
+      <h2>The one open question</h2>
+      <p>A floor pickup adds weight, and the stations are close. That is why it ranks last. But if a human player can slide coral most of the way to the reef, the robot never drives back to the station, and the race above is won.</p>
+      <p>So we would not argue about it. In week one, put a station-height ramp on real carpet and slide 20 coral toward a reef-sized box.</p>
+      <p><strong>If more than half stop within 5 ft of it, move floor pickup to a must.</strong> If not, build the funnel and stop thinking about it.</p>
+      <p class="small"><i class="k guess">Assumed</i> Half, and 5 ft, are our starting lines. At 5 ft the drive is under a second.</p>
+    </div>
+    <div>
+      <h2>What it would cost</h2>
+      <p>A floor pickup replaces the funnel, which weighs 6.9 lb. It adds a set of rollers that swings out over the bumper, and an indexer that turns the coral end-on. That is one more mechanism than we planned to finish.</p>
+      <p>The robot is already 1.5 lb over. If the pickup and indexer came to 14 lb, it would be about 8.6 lb over, so something else would have to go. The thinner frame rails give back 3.6 lb.</p>
+      <p class="small"><i class="k guess">Assumed</i> The 14 lb is a placeholder. We have not designed this robot.</p>
+    </div>
+  </section>
+  <section class="in">
+    <h2>What past robots say about each choice</h2>
+    <div class="scroll"><table class="tw"><thead><tr><th>Choice</th><th>Who did it</th><th>What to take from it</th></tr></thead><tbody>
+      <tr><td>Three-stage elevator</td><td><a href="https://cad.onshape.com/documents/9ba9c21c35a06156e891cb3f/w/dce427c99c4c237d6c20ed2c/e/5ad5e173df9a364f40c65ca7" target="_blank" rel="noopener">1678 in 2023</a>, division champion</td><td>Bought bearing blocks and plain tube are enough. The CAD is public, so study it</td></tr>
+      <tr><td>One intake for two kinds of piece</td><td>1678 in 2023, with one set of rollers</td><td>Coral and algae are too different in size for one mouth. Put them on one wrist</td></tr>
+      <tr><td>Elevator and a two-joint arm</td><td><a href="https://media.team254.com/resources/Team_254_Tech_Binder_2019.pdf" target="_blank" rel="noopener">254 in 2019</a>, Einstein finalist</td><td>Scores from any side, but every joint has to be built, wired and tuned</td></tr>
+      <tr><td>Floor intake kept inside the bumpers</td><td><a href="https://media.team254.com/2024/10/8f2607a0-2024-Tech-Binder.pdf" target="_blank" rel="noopener">254 in 2024</a>, under the bumper</td><td>That was for a flat ring. A coral is 4 in tall, so ours has to swing out over the bumper</td></tr>
+      <tr><td>Two full-width floor intakes</td><td><a href="https://media.team254.com/2022/10/8f2407a5-Team_254_Tech_Binder_2022.pdf" target="_blank" rel="noopener">254 in 2022</a>, world champion</td><td>When pieces are on the floor, a wide mouth means less lining up</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="in cols">
+    <div>
+      <h2>Why these ranks</h2>
+      <p><strong>L4 from the station</strong> is a must because it has 12 branches, pays the most, and no algae are in the way.</p>
+      <p><strong>The deep climb</strong> is a must because 12 points for about 5 seconds is the best deal in the match.</p>
+      <p><strong>One coral in auto</strong> is a must because it earns a ranking point, and the alliance is only as good as its least reliable robot.</p>
+      <p><strong>Pulling algae</strong> is a should. Getting the ball off is the valuable part, since it opens branches for everyone.</p>
+    </div>
+    <div>
+      <h2>Why a claw under the wrist</h2>
+      <p>A second arm for algae does the same jobs, but it is one more thing to design, wire, weigh and break. A claw under the wrist reuses the elevator that is already there.</p>
+      <p>It goes under the wrist, not on top. On top, it would hit the next branch up when scoring L2 and L3.</p>
+      <p><strong>Drive well is first on purpose.</strong> Trips are short and contact is legal almost everywhere, so a fast, low, tough base is worth more than any one mechanism.</p>
+    </div>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>A floor pickup that jams is worse than a funnel that works. If the team can only finish three or four mechanisms well, even the low robot is the better choice. Drag the slider down to see it take over.</p></section>
+</article>
+
+<!-- ============ CONCEPT ============ -->
+<article data-view="concept" hidden>
+  <header class="in top">
+    <h1>Coral goes in the back and out the front</h1>
+    <p class="lead">This is the whole robot worked out roughly on kickoff weekend: what the big pieces are, how a coral moves through them, and whether it all fits the rules. The robot never turns its mechanism around, so it can run between the station and the reef without wasting a move.</p>
+  </header>
+  <section class="play">
+    <div class="in">
+      <div class="deck"><button type="button" class="go" id="cplay">Play a match</button><p class="now" id="csay" aria-live="polite"></p></div>
+      <div class="picks" id="cposes" role="group" aria-label="Poses"></div>
+      <div class="split wide">
+        <div class="slot tall" id="cslot"><canvas id="cview" tabindex="0" role="img" aria-label="The concept robot in 3D. Drag to turn it."></canvas></div>
+        <div class="panel">
+          <div class="picks" id="cwhich" role="group" aria-label="Which concept"><button type="button" data-w="A" aria-pressed="true">Funnel robot</button><button type="button" data-w="B" aria-pressed="false">With a floor pickup</button></div>
+          <div class="read" id="cread"></div>
+          <h2>Look at one piece</h2>
+          <div class="picks" id="csubs" role="group" aria-label="Show one piece"></div>
+          <div id="cnote" aria-live="polite"></div>
+          <div class="row"><label class="ck"><input type="checkbox" id="cexp"> Pull it apart</label><label class="ck"><input type="checkbox" id="cenv"> Show the size limits</label><label class="ck"><input type="checkbox" id="cfld" checked> Show the field</label></div>
+        </div>
+      </div>
+      <p class="small">Plates, tubes and rollers are the right size and in the right place. Fasteners, belts and wires come later. With the size limits on, amber is the 42 in starting height and red is the 18 in reach.</p>
+    </div>
+  </section>
+  <section class="in">
+    <h2>Each piece, and why it is that way</h2>
+    <div class="scroll"><table class="tw"><thead><tr><th>Piece</th><th>The concept</th><th>Why</th></tr></thead><tbody>
+      <tr><td>Swerve drivebase</td><td>28 in square frame, 34.5 in over the bumpers, geared for about 15 ft/s</td><td>A reef face is 37.8 in wide and the cages hang 42.9 in apart. At this size a partner fits beside us at both</td></tr>
+      <tr><td>Three-stage elevator</td><td>Lifts the wrist from 24.5 to 90 in with two motors, in under a second</td><td>Three stages are what it takes to start under 42 in and still reach L4</td></tr>
+      <tr><td>Pass-through wrist</td><td>Four rollers grip the coral along its length. It turns on two short axles</td><td>Short axles leave the middle open, so coral goes straight through</td></tr>
+      <tr><td>Algae claw</td><td>Two rollers under the wrist</td><td>On top, it would hit the next branch up. Underneath, the robot can carry one of each</td></tr>
+      <tr><td>Station funnel</td><td>A tray 25 in wide at the top, narrowing to 7 in on a 30° slope</td><td>Its top edge sits 1.75 in under the station opening, so coral falls in from any angle</td></tr>
+      <tr><td>Deep-cage climber</td><td>A fork on the left rail. Drive sideways into the cage and turn it 108°</td><td>The cage ends up across the robot, with the chain over its balance point</td></tr>
+      <tr><td>Cameras and sensors</td><td>Two cameras on the reef tags, one high at the back</td><td>The reef tags are only 12.1 in off the carpet</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="in">
+    <h2>The concept at work</h2>
+    <div class="shots" id="shots"><figure><img src="img/concept-station.jpg" alt="The concept robot backed against a coral station with a coral in its funnel" loading="lazy"><figcaption>Coral drops into the funnel and slides through the elevator into the wrist.</figcaption></figure>
+    <figure><img src="img/concept-algae.jpg" alt="The concept robot pulling an algae off the reef" loading="lazy"><figcaption>The claw under the wrist takes a high ball off the reef.</figcaption></figure>
+    <figure><img src="img/concept-climb.jpg" alt="The concept robot hanging from a deep cage" loading="lazy"><figcaption>The fork has turned the cage across the robot, and the wheels are off the carpet.</figcaption></figure></div>
+  </section>
+  <section class="in cols">
+    <div><h2>Does it fit?</h2>
+      <div class="scroll"><table><thead><tr><th>Check</th><th>Limit</th><th>Concept</th></tr></thead><tbody>
+      <tr><td>Around the frame</td><td>120 in</td><td>112 in</td></tr><tr><td>Starting height</td><td>42 in</td><td>39.7 in</td></tr><tr><td>Reach past the frame</td><td>18 in</td><td>12 in</td></tr><tr><td>Weight</td><td>115 lb</td><td>106 lb</td></tr><tr><td>Wrist high enough for L4</td><td>72 in tip</td><td>90 in pivot</td></tr><tr><td>Funnel under the station</td><td>37.5 in</td><td>35.75 in</td></tr><tr><td>Ball through the processor</td><td>7 to 27 in</td><td>8.5 to 24.7 in</td></tr></tbody></table></div>
+      <p class="small"><i class="k model">Modeled</i> on the concept. The weight is <i class="k guess">Assumed</i>.</p></div>
+    <div><h2>Our first weight guess</h2><div id="cweight" class="bars"></div><p>That is 106 lb and 15 motors, before any real CAD. The <a href="#design">Design chapter</a> shows how far off each line was.</p></div>
+  </section>
+  <section class="in">
+    <h2>What to test first</h2>
+    <p>A concept is full of guesses. Test the biggest ones first, with the cheapest thing that answers the question.</p>
+    <ol class="flow">
+      <li><b>The throw</b><span>Slide 20 coral across carpet. This decides whether the robot needs a floor pickup, so it comes before everything.</span></li>
+      <li><b>The funnel</b><span>Does a crooked coral turn end-on before the rollers? A cardboard tray answers it.</span></li>
+      <li><b>Letting go on L4</b><span>Find the wrist angle and roller speed that work every time.</span></li>
+      <li><b>Gripping a ball</b><span>Two rollers on a board. How far apart, and how hard do they squeeze?</span></li>
+      <li><b>The cage</b><span>About 150 lb hangs 13 in from the pivot. Prove the fork and the ratchet on a hanging cage.</span></li>
+      <li><b>Tall and moving</b><span>At the net the robot is about 106 in tall. Find out how hard it can stop before it tips.</span></li>
+    </ol>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>The funnel is the biggest unknown. If a coral arrives crooked and jams, everything after it stops. That is why it is made of cardboard first.</p></section>
+</article>
+
+<!-- ============ DESIGN ============ -->
+<article data-view="design" hidden>
+  <header class="in top">
+    <h1>The layout held up. Seven details did not</h1>
+    <p class="lead">The kickoff-day concept was a swerve base, an elevator, a wrist that coral passes straight through, a funnel and a climber. All of that survived. What changed is where things sit and how they move, mostly because real parts take up room.</p>
+  </header>
+  <section class="play">
+    <div class="in split">
+      <div class="slot" data-slot="design"></div>
+      <div class="panel">
+        <h2>Each mechanism</h2>
+        <div id="mechs" class="picks" role="group" aria-label="Mechanisms"></div>
+        <h2>What changed since kickoff</h2>
+        <div id="changes" class="picks" role="group" aria-label="Changes"></div>
+        <div id="change" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section class="in beside">
+    <div><h2>Four days apart</h2>
+    <p>Drag across the picture. On the left is the concept from kickoff day. On the right is the finished design in the same pose, scoring on L4.</p></div>
+    <div class="wipe" id="wipe">
+      <img src="img/l4-final.jpg" alt="The finished robot placing a coral on the top branch of the reef" width="900" height="1000">
+      <img src="img/l4-concept.jpg" alt="The kickoff-day concept robot in the same pose" width="900" height="1000" class="over">
+      <span class="a">Concept</span><span class="b">Finished design</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Show more of the concept or more of the finished design">
+    </div>
+  </section>
+  <section class="in cols">
+    <div><h2>Our guess against the real weight</h2><div id="guess" class="bars"></div></div>
+    <div><h2>Where the ten pounds came from</h2>
+      <p>The elevator is the big miss: 19 lb guessed, 32 lb modeled. The model has chains, ropes, bearing blocks, two gearbox plates and a brace on each side.</p>
+      <p>The drivebase went the other way: 52 lb guessed, 42 lb modeled. Without that luck the robot would be about 12 lb over, not 1.5.</p>
+      <p>The lesson for the next concept: bought parts are easy to look up, so look them up. Then add a line for everything that holds something else on.</p>
+      <p class="small"><i class="k guess">Assumed</i> at the concept, <i class="k model">Modeled</i> now.</p></div>
+  </section>
+  <section class="in">
+    <h2>What went wrong, and what caught it</h2>
+    <div class="scroll"><table class="tw"><thead><tr><th>What went wrong</th><th>What caught it</th><th>What we do now</th></tr></thead><tbody>
+      <tr><td>The first climber could not do the deep climb</td><td>Moving it through the climb in CAD</td><td>Prove the whole move in CAD before detailing any part</td></tr>
+      <tr><td>The mast had a brace on one side only, from the first layout on</td><td>Hand math: one brace twists the mast 1.9° for every g</td><td>Ask why, whenever a symmetric robot has one of something</td></tr>
+      <tr><td>The fork needed a spring that nobody sells</td><td>Looking in a catalog</td><td>Find the spring first, then design around it</td></tr>
+      <tr><td>The wrist had no legal way out of its starting pose</td><td>A test of every move between poses</td><td>Check that there is a way out before checking anything else</td></tr>
+      <tr><td>In simulation, a hard bump left the robot scoring a coral onto the carpet, 50 in from the reef</td><td>Watching a simulated run</td><td>A camera reading that keeps repeating itself is believed. <a href="#code">See it happen</a></td></tr>
+      <tr><td>The first estimate left out stops, brackets, mounts and springs</td><td>Weighing every part in CAD</td><td>Leave 10% of the weight limit empty at the concept</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>The climber holds the cage by friction, and the claw has never touched a real ball. Those two, and whether a coral turns the right way in the funnel, can only be answered by real parts.</p></section>
+</article>
+
+<!-- ============ CAD ============ -->
+<article data-view="cad" hidden>
+  <header class="in top">
+    <h1>The design is finished, and it is 1.5 lb too heavy</h1>
+    <p class="lead">Every plate, hole and bracket is modeled. Move the joints, pull the robot apart, or tap any part to find out what it is.</p>
+  </header>
+  <section class="play">
+    <div class="in">
+      <div class="picks" id="poses" role="group" aria-label="Poses"></div>
+      <div class="split wide">
+        <div class="slot" data-slot="cad"></div>
+        <div class="panel">
+          <p class="part" id="part" aria-live="polite">Tap a part to name it.</p>
+          <label class="sl">Pull it apart <output id="o-apart"></output><input type="range" id="apart" min="0" max="1" step="0.01" value="0"></label>
+          <label class="sl">Elevator <output id="o-c"></output><input type="range" id="c" min="0" max="66" step="0.25" value="0"></label>
+          <label class="sl">Wrist <output id="o-th"></output><input type="range" id="th" min="-90" max="75" step="1" value="-90"></label>
+          <label class="sl">Climber fork <output id="o-psi"></output><input type="range" id="psi" min="-2" max="90" step="1" value="90"></label>
+          <label class="sl">Funnel <output id="o-tray"></output><input type="range" id="tray" min="0" max="90" step="1" value="0"></label>
+          <p class="verdict" id="clash" aria-live="polite"></p>
+          <div class="read" id="read"></div>
+        </div>
+      </div>
+      <div class="picks" id="subs" role="group" aria-label="Show one subsystem"></div>
+      <div class="split even keepbox">
+        <div><h2>Where the wrist may go</h2><p>The wrist and elevator share space with the funnel, climber and camera. Drag the blue dot and the robot above moves with it. In the red areas the wrist could hit something, so the code refuses to go there.</p><p>We checked the CAD for clashes 3,256 times to draw this. Stowed at the bottom left, the wrist is boxed in: the elevator has to lift 1.25 in before the wrist can swing out.</p><p class="small"><i class="k model">Modeled</i> The black dots are the scoring and loading poses.</p></div>
+        <svg id="keep" viewBox="0 0 392 296" role="img" aria-label="Chart of wrist angle against elevator height, with the areas the wrist may not enter"></svg>
+      </div>
+    </div>
+  </section>
+  <section class="in cols">
+    <div>
+      <h2>Where the weight is</h2>
+      <div id="weight" class="bars"></div>
+      <label class="ck"><input type="checkbox" id="thin"> Make the frame rails thinner, 1/8 in to 1/16 in wall</label>
+      <p class="verdict" id="weightsay" aria-live="polite"></p>
+    </div>
+    <div>
+      <h2>Why it is over</h2>
+      <p>The concept was estimated at 106 lb. The model came out at 116.5. Three things made the difference: we counted the fasteners and did not guess them, we used the makers' real weights, and the concept never had stops, brackets, mounts or springs.</p>
+      <p>Thinner rails would fix it. We have not made that change yet. The frame takes the hits in a match, so the thinner tube should be checked first.</p>
+      <p class="small"><i class="k model">Modeled</i> except 4 lb of wiring, which is <i class="k guess">Assumed</i>. The battery and bumpers do not count toward the 115 lb limit.</p>
+    </div>
+  </section>
+  <section class="in" id="cadfiles">
+    <h2>Get the CAD files</h2>
+    <p>STEP models open in Onshape, Fusion or SolidWorks. Set the units to inches. Flat patterns and print files are with each part in the <a href="#build">Build chapter</a>.</p>
+    <div class="scroll"><table class="files"><thead><tr><th>Part of the robot</th><th>3D model</th><th>Drawings</th></tr></thead><tbody><tr><td>Whole robot</td><td><a class="dl" href="files/step/reefscape_robot_complete.step" download>STEP <small>33 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_robot_layout_weight.pdf" download>PDF <small>115 KB</small></a></td></tr><tr><td>Drivebase</td><td><a class="dl" href="files/step/reefscape_drivebase_revG.step" download>STEP <small>3 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_drivebase_revG.pdf" download>PDF <small>203 KB</small></a></td></tr><tr><td>Elevator</td><td><a class="dl" href="files/step/reefscape_elevator_revJ.step" download>STEP <small>19 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_elevator_revJ.pdf" download>PDF <small>350 KB</small></a></td></tr><tr><td>Wrist and claw</td><td><a class="dl" href="files/step/reefscape_wrist_claw_revE.step" download>STEP <small>9 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_wrist_claw_revE.pdf" download>PDF <small>461 KB</small></a></td></tr><tr><td>Funnel</td><td><a class="dl" href="files/step/reefscape_funnel_revF.step" download>STEP <small>2 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_funnel_revF.pdf" download>PDF <small>192 KB</small></a></td></tr><tr><td>Climber</td><td><a class="dl" href="files/step/reefscape_climber_revD.step" download>STEP <small>4 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_climber_revD.pdf" download>PDF <small>264 KB</small></a></td></tr><tr><td>Electronics</td><td><a class="dl" href="files/step/reefscape_electronics_revD.step" download>STEP <small>2 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_electronics_revD.pdf" download>PDF <small>144 KB</small></a></td></tr><tr><td>Bumpers</td><td><a class="dl" href="files/step/reefscape_bumpers_revC.step" download>STEP <small>900 KB</small></a></td><td><a class="dl" href="files/drawings/reefscape_bumpers_revC.pdf" download>PDF <small>83 KB</small></a></td></tr><tr><td>Rivets, screws and nuts</td><td><a class="dl" href="files/step/reefscape_fasteners.step" download>STEP <small>900 KB</small></a></td><td></td></tr></tbody></table></div>
+    <p class="small">Nothing here has been built. Check it against real parts before cutting metal.</p>
+  </section>
+  <section class="in">
+    <h2>Every drawing</h2>
+    <p>28 sheets, from the whole layout down to single holes. Pick one to read it full size.</p>
+    <div class="picks sheetpick" id="sheetpick" role="group" aria-label="Drawing sets"></div>
+    <div class="sheets" id="sheets"></div>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>A scale. The wiring is a guess, and this robot is close enough to the limit that a pound either way matters.</p></section>
+</article>
+
+<!-- ============ MATH ============ -->
+<article data-view="math" hidden>
+  <header class="in top">
+    <h1>With the elevator up, half a g is enough to tip it over</h1>
+    <p class="lead">Seven calculations shaped this robot. Each one starts with our numbers. Change them and see what breaks.</p>
+  </header>
+  <section class="play">
+    <div class="in split">
+      <div class="slot" data-slot="math"></div>
+      <div class="panel">
+        <h2>Will it tip?</h2>
+        <label class="sl">Elevator height <output id="o-th2"></output><input type="range" id="tiph" min="0" max="66" step="1" value="40"></label>
+        <label class="sl">How hard it turns or stops <output id="o-tg"></output><input type="range" id="tipg" min="0" max="1.2" step="0.02" value="0.4"></label>
+        <div class="gauge" id="gauge"><i></i><b></b></div>
+        <p class="verdict" id="tipsay" aria-live="polite"></p>
+        <details><summary>Show the math</summary><p>A robot tips when the sideways push at its center of gravity beats its weight holding it down. That happens at an acceleration of tan(tip angle), in g. The CAD gives the tip angle on the worst side: 46.9° stowed, 35.3° halfway up and 27.5° at the top, so 1.07, 0.71 and 0.52 g. In between, this page draws a straight line.</p><p><i class="k model">Modeled</i> with the battery and bumpers on.</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="in"><p class="so"><strong>What we did with it.</strong> The code limits how hard the robot may accelerate to 80% of the tipping limit at whatever height the elevator is at. The driver gets full power when the robot is low and a gentler robot when it is tall.</p></section>
+  <section class="play">
+    <div class="in split even">
+      <div>
+        <h2>How should the elevator be geared?</h2>
+        <p>Gear it low and it is slow. Gear it high and the motors strain just to hold it up.</p>
+        <label class="sl">Gearbox ratio <output id="o-ratio"></output><input type="range" id="ratio" min="3" max="30" step="0.5" value="12"></label>
+        <label class="sl">Weight on the carriage <output id="o-lift"></output><input type="range" id="lift" min="10" max="40" step="0.5" value="20"></label>
+      </div>
+      <div><div id="elev" class="bars"></div><p class="verdict" id="elevsay" aria-live="polite"></p>
+        <details><summary>Show the math</summary><p>Two motors turn at 6,000 rpm. Divide by the ratio, multiply by 5.5 in of chain a turn, then by 3, because each stage rides on the one below. We run at 80% of that speed. Time is 66 in divided by that speed, without counting speeding up and slowing down.</p><p>Holding load is 5.7 lb + 2 × 4.7 lb + 3 × the carriage. Multiply by the 0.875 in sprocket radius, divide by the ratio, two motors and 85% efficiency, then by 0.0194 N·m per amp.</p><p><i class="k calc">Calculated</i> from modeled weights.</p></details></div>
+    </div>
+  </section>
+  <section class="play second">
+    <div class="in split even">
+      <div>
+        <h2>Can it lift itself?</h2>
+        <p>The climber winds two ropes to swing a fork and the cage with it, which lifts the robot off the floor.</p>
+        <label class="sl">Robot weight, everything on <output id="o-rw"></output><input type="range" id="rw" min="100" max="180" step="1" value="146"></label>
+        <label class="sl">Climber gearbox <output id="o-cg"></output><input type="range" id="cg" min="5" max="60" step="1" value="25"></label>
+      </div>
+      <div><div id="climb" class="bars"></div><p class="verdict" id="climbsay" aria-live="polite"></p>
+        <details><summary>Show the math</summary><p>Turning the fork takes the robot's weight × 14.6 in. Two ropes share that on a 3.5 in track, and each winds onto a spool of 0.5625 in radius. Divide by the gearbox and 85% efficiency, then by 0.0194 N·m per amp. The small spool is worth another 6.2 to 1 for free.</p><p><i class="k calc">Calculated</i> from a modeled weight and lever.</p></details></div>
+    </div>
+  </section>
+  <section class="in"><p class="so"><strong>Why 12 to 1.</strong> It holds still on about a third of the current it is allowed, which leaves the rest for speeding up. Slower gearing would save current, but the whole move, counting speeding up and slowing down, already takes 1.1 s.</p></section>
+  <section class="play">
+    <div class="in split even">
+      <div>
+        <h2>Does the mast need a brace?</h2>
+        <p>The mast is strong enough on its own. The question is how much it moves, because the carriage is 50 in above the top of it.</p>
+        <div class="picks" id="bracen" role="group" aria-label="Braces"><button type="button" data-n="0">No brace</button><button type="button" data-n="1">One side</button><button type="button" data-n="2">Both sides</button></div>
+        <label class="sl">How hard it stops or gets hit <output id="o-bg"></output><input type="range" id="bg" min="0.2" max="3" step="0.1" value="1"></label>
+        <p class="verdict" id="bracesay" aria-live="polite"></p>
+        <details><summary>Show the math</summary><p>At 1 g each upright carries 15.1 lb sideways and 577 lb·in of twist at the top of the mast. A 2 × 1 in tube with 1/16 in walls has EI of 1,860,000 lb·in². With no brace, the mast top moves 0.31 in and tilts 0.016 rad, and the carriage, 50.4 in higher, moves 1.1 in. A brace 27.25 in up cuts that to 0.29 in. The stress is about 5,950 psi without a brace, against 35,000 psi that the tube can take.</p><p><i class="k calc">Calculated</i> by hand and checked with a beam model, which agreed to about 10%.</p></details>
+      </div>
+      <svg id="mast" viewBox="0 0 340 312" class="fit" role="img" aria-label="The mast from the front, leaning. The lean is drawn larger than it is"></svg>
+    </div>
+  </section>
+  <section class="play second">
+    <div class="in split even">
+      <div>
+        <h2>Will a coral slide down the funnel?</h2>
+        <p>The funnel has no motors, so gravity has to beat friction every time.</p>
+        <label class="sl">Slope of the tray <output id="o-sa"></output><input type="range" id="sa" min="5" max="45" step="0.5" value="30.5"></label>
+        <label class="sl">Friction <output id="o-sm"></output><input type="range" id="sm" min="0.1" max="0.9" step="0.01" value="0.35"></label>
+        <p class="verdict" id="slidesay" aria-live="polite"></p>
+        <p class="small"><i class="k guess">Assumed</i> Nobody has measured the friction yet. Lay a coral on the tray plastic and lift one end until it slides. The friction is tan of that angle.</p>
+      </div>
+      <svg id="traydraw" viewBox="0 0 330 250" class="fit" role="img" aria-label="A coral on the sloping tray"></svg>
+    </div>
+  </section>
+  <section class="play">
+    <div class="in split even">
+      <div>
+        <h2>How far does it take to stop?</h2>
+        <p>The code never brakes harder than 80% of the tipping limit. That keeps the robot upright, but it means a tall robot needs a lot of room. This is why the elevator only goes up close to the reef.</p>
+        <label class="sl">Speed <output id="o-sv"></output><input type="range" id="sv" min="3" max="15" step="0.5" value="9"></label>
+        <label class="sl">Elevator height <output id="o-sh"></output><input type="range" id="sh" min="0" max="66" step="1" value="66"></label>
+      </div>
+      <div><svg id="stopdraw" viewBox="0 0 560 190" role="img" aria-label="Stopping distance, elevator down and at the height chosen"></svg><p class="verdict" id="stopsay" aria-live="polite"></p><p class="small"><i class="k calc">Calculated</i> from the tipping limits above, on level carpet with good grip.</p></div>
+    </div>
+  </section>
+  <section class="play second">
+    <div class="in split even">
+      <div>
+        <h2>Will the ratchet hold it?</h2>
+        <p>When the match ends the motors go dead, and two steel teeth hold the whole robot. Each one takes the pull of a rope wound on a spool.</p>
+        <label class="sl">Robot as it hangs, with battery and bumpers <output id="o-tw"></output><input type="range" id="tw" min="100" max="180" step="1" value="146"></label>
+        <label class="sl">Radius the rope pulls at on the fork <output id="o-tr"></output><input type="range" id="tr" min="2" max="6" step="0.25" value="3.5"></label>
+      </div>
+      <div><div id="tooth" class="bars"></div><p class="verdict" id="toothsay" aria-live="polite"></p><p class="small"><i class="k calc">Calculated</i> for two ropes. The maker does not publish the steel, so 60,000 psi is <i class="k guess">Assumed</i>. Test one.</p></div>
+    </div>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>Friction. The 85% efficiency is <i class="k guess">Assumed</i>, and a tight bearing block or a rubbing rope makes every current here go up.</p></section>
+</article>
+
+<!-- ============ BUILD ============ -->
+<article data-view="build" hidden>
+  <header class="in top">
+    <h1>130 parts, and an order that cannot be shuffled</h1>
+    <p class="lead">Some parts are riveted to a different mechanism, and some end up underneath what comes next. Get the order wrong and something has to come off again. This is how every part gets made, how it goes together, and how it is wired.</p>
+  </header>
+  <section class="play">
+    <div class="in">
+      <h2>Put it together</h2>
+      <div class="picks" id="sets" role="group" aria-label="What to build"></div>
+      <div class="split wide">
+        <div><div class="slot tall" data-slot="build"></div>
+          <div class="filmbar"><button type="button" class="go" id="bplay">Build it</button><button type="button" id="bprev">Back</button><button type="button" id="bnext">Next</button><input type="range" id="bstep" min="0" max="11" value="0" aria-label="Step"></div></div>
+        <div id="bsay" class="panel" aria-live="polite"></div>
+      </div>
+      <p class="small">New parts are blue and new fasteners are white. This order was worked out from the CAD. Nothing has been assembled yet.</p>
+    </div>
+  </section>
+  <section class="in">
+    <h2>How each part gets made</h2>
+    <p>Pick a machine to see what it makes, then a part to see its drawing, its holes and the steps. The letters say where it goes: D drivebase, E elevator, W wrist, C claw, F funnel, CL climber, EL electronics, BU bumpers.</p>
+    <div class="machines" id="machines" role="group" aria-label="Machines"></div>
+    <div class="partbox"><div class="partlist" id="partlist" role="group" aria-label="Parts"></div><div id="partpage" class="partpage" aria-live="polite"></div></div>
+    <h3>Shopping and hardware lists</h3>
+    <p class="dls"><a class="dl" href="files/lists/reefscape_purchase_list.csv" download>Everything to buy, CSV <small>17 KB</small></a><a class="dl" href="files/lists/reefscape_mcmaster.csv" download>McMaster part numbers, CSV <small>3 KB</small></a><a class="dl" href="files/lists/reefscape_fasteners.csv" download>Every fastener, CSV <small>3 KB</small></a></p>
+  </section>
+  <section class="in cols">
+    <div><h2>Know these before cutting</h2>
+      <ul class="plain">
+        <li><strong>Drill on the router.</strong> The plates have hundreds of small holes that a 1/4 in cutter cannot make. The tool changer drills them, so no plate needs a second trip.</li>
+        <li><strong>The wrist sprocket needs a small cutter.</strong> Its teeth have a 0.065 in radius at the root. A 1/8 in end mill just fits.</li>
+        <li><strong>Test a bearing bore in scrap.</strong> The bearing must press in and not rock, and a few thousandths decides it.</li>
+        <li><strong>Polycarbonate is fussy.</strong> Use a sharp single-flute cutter, and never put thread locker near it.</li>
+        <li><strong>Print one before printing the set.</strong> The camera tower and sensor brackets were drawn from published sizes, not real parts.</li>
+        <li><strong>Match the two uprights of a stage.</strong> Within 0.010 in of each other matters more than either being exact. If they differ, the stage binds.</li>
+      </ul></div>
+    <div><h2>Seven holes do almost everything</h2>
+      <div class="scroll"><table><thead><tr><th>Hole</th><th>Drill</th><th>For</th></tr></thead><tbody>
+      <tr><td>0.159 in</td><td>#21</td><td>Tapping #10-32</td></tr><tr class="hl"><td>0.161 in</td><td>#20</td><td>5/32 in rivet</td></tr><tr class="hl"><td>0.196 in</td><td>#9</td><td>A #10 screw passing through</td></tr><tr><td>0.201 in</td><td>#7</td><td>Tapping 1/4-20</td></tr><tr><td>0.257 in</td><td>F</td><td>A 1/4 in screw passing through</td></tr><tr><td>0.297 in</td><td>19/64</td><td>#10-32 rivnut</td></tr><tr><td>0.391 in</td><td>25/64</td><td>1/4-20 rivnut</td></tr></tbody></table></div>
+      <p>We chose #10-32 screws and 5/32 in rivets for most joints. Fewer kinds means fewer drills to change and a smaller box in the pit.</p></div>
+  </section>
+  <section class="play">
+    <div class="in">
+      <h2>Cut a wire</h2>
+      <p>Every motor and sensor shares one of two pairs of wires, called CAN buses. A bus is one long line, so a break silences everything past it. Tap any wire to cut it.</p>
+      <div id="bus"></div>
+      <p class="verdict" id="bussay" aria-live="polite"></p>
+      <button type="button" id="mend">Mend the wire</button>
+    </div>
+  </section>
+  <section class="in cols">
+    <div><h2>Why two buses</h2>
+      <p>The cable going up the elevator bends on every score, so it is the wire most likely to break. The drivetrain has its own bus that never leaves the frame. If the elevator's wire snaps, the robot can still drive, play defense and park.</p>
+      <p>The first number of a device says where it is: 1 front left, 2 front right, 3 back left, 4 back right, 5 mechanisms, 6 sensors. A person in the pit can read an error and walk to the right corner.</p></div>
+    <div><h2>Where the power goes</h2>
+      <ol class="layers"><li><b>Battery</b><span>12 V, at the back, terminals facing right</span></li><li><b>Main breaker</b><span>120 A, on the right rail where a person can reach it</span></li><li><b>Power hub</b><span>Splits it 24 ways, with a breaker or fuse on each</span></li><li><b>Motors</b><span>A 40 A breaker each. Software holds them lower</span></li><li class="edge"><b>Small module</b><span>5 A fuses for the gyro and sensors</span></li></ol>
+      <p>Keep the thick wires under 24 in each. A long one wastes voltage every time the robot accelerates.</p></div>
+  </section>
+  <section class="in">
+    <h2>What plugs into each hub channel</h2>
+    <p>Tap a channel to see what it feeds.</p>
+    <div class="hub" id="hub" role="group" aria-label="Power hub channels"></div>
+    <p class="verdict" id="hubsay" aria-live="polite"></p>
+    <p class="dls"><a class="dl" href="files/lists/reefscape_can_map.csv" download>CAN and power map, CSV <small>2 KB</small></a><a href="https://github.com/kl26436/ClaudeBot/blob/main/docs/wiring.md">Wiring notes on GitHub</a></p>
+  </section>
+  <section class="in">
+    <h2>Before the first power-up</h2>
+    <p>The robot goes on blocks with its wheels off the ground, and the main breaker stays off until the first three pass.</p>
+    <div class="scroll"><table class="tw"><thead><tr><th>Check</th><th>What right looks like</th><th>Why</th></tr></thead><tbody>
+      <tr><td>No shorts</td><td>Right polarity everywhere, and neither wire touches the frame</td><td>This is the mistake that ends a robot</td></tr>
+      <tr><td>Each CAN bus, power off</td><td>About 60 ohm between yellow and green</td><td>Two 120 ohm ends side by side make 60. A reading of 120 means one end is missing</td></tr>
+      <tr><td>Every device</td><td>Has its own number and current firmware</td><td>Two devices with one number both misbehave</td></tr>
+      <tr><td>Weight and height</td><td>Under 115 lb and 42 in</td><td>The model says 116.5 lb and 38.9 in</td></tr>
+      <tr><td>Elevator, by hand</td><td>Slides its full 66 in, and the home switch reads at the bottom</td><td>Two lift motors face each other, so one must run backward</td></tr>
+      <tr><td>Wrist, slowly</td><td>Raise the carriage 1.25 in first. The stops are at −93° and +77°</td><td>With the carriage down, the wrist hits the camera</td></tr>
+      <tr><td>Funnel</td><td>Tilt the robot 10° and fire the latch. The tray swings fully open</td><td>It has to clear the way for the climb</td></tr>
+      <tr><td>Climber, ropes off</td><td>Both ratchets lock, and let go when the servos lift them</td><td>They hold the robot after the power goes off</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>Nobody has added up what the robot draws when several motors pull at once. If the battery sags too far, the limits come down and every trip gets slower. The other unknown is time: 40 of the 130 parts are printed, and the printers will be what everyone waits for.</p></section>
+</article>
+
+<!-- ============ CODE ============ -->
+<article data-view="code" hidden>
+  <header class="in top">
+    <h1>It puts three coral on the top level by itself</h1>
+    <p class="lead">These are recordings of the robot's real code driving a simulated robot. Nobody is touching a controller. It has not run on a real robot yet.</p>
+  </header>
+  <section class="play">
+    <div class="in">
+      <div class="picks" id="runs" role="group" aria-label="Recorded runs"></div>
+      <div class="slot tall" data-slot="code"></div>
+      <div class="deck">
+        <button type="button" class="go" id="playrun">Play</button>
+        <p class="clock"><b id="clock">0.0</b> <span id="ofend">s of 15</span></p><p class="clock" id="ptsbox"><b id="pts">0</b> points</p><p class="now" id="now" aria-live="off"></p>
+      </div>
+      <div class="chart"><svg id="chart" aria-hidden="true"></svg><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time in the run"></div>
+      <p id="runsay" class="runsay"></p><p class="small" id="shape"></p>
+      <div class="cambox" id="cambox">
+        <figure><svg id="cam" class="cam" viewBox="0 0 1280 800" role="img" aria-label="What the robot's camera sees at this moment"></svg><figcaption>What the camera in the nose sees right now</figcaption></figure>
+        <div><dl class="think" id="camsay"></dl><p class="small" id="camsrc"></p></div>
+      </div>
+    </div>
+  </section>
+  <section class="in">
+    <h2>What happens in one trip</h2>
+    <ol class="flow">
+      <li><b>Find the reef</b><span>One camera low in the nose reads the tag on the reef face. The tags are only 12 in off the carpet, so a low camera sees them best.</span></li>
+      <li><b>Drive there</b><span>Straight to the spot, slowing as it arrives. If the reef is in the way, it goes around.</span></li>
+      <li><b>Raise early</b><span>The elevator starts 48 in out. Sooner, and the robot is tall while it is fast. Later, and it waits at the reef.</span></li>
+      <li><b>Check, then let go</b><span>Within 3 cm and 2° of the spot, elevator and wrist in place. Letting go is the one thing it cannot take back.</span></li>
+      <li><b>Stow</b><span>A sensor sees the coral leave, and everything folds away for the next trip.</span></li>
+    </ol>
+  </section>
+  <section class="play">
+    <div class="in tagplay">
+      <div class="taghead"><h2>One tag tells it where it is</h2>
+        <p>Every face of the reef has its own numbered AprilTag, and the code knows where each one is bolted. How big the tag looks gives the distance. The angle to it, plus the gyro, gives the direction. From those, there is only one spot the robot can be in.</p></div>
+      <div><p class="tip2">Drag the robot around the reef.</p>
+        <svg id="tagmap" viewBox="0 0 760 805" tabindex="0" role="application" aria-label="Map of the blue reef. Use the arrow keys to move the robot."></svg></div>
+      <div class="tagside">
+        <svg id="cam2" class="cam" viewBox="0 0 1280 800" role="img" aria-label="What the camera sees from there"></svg>
+        <div class="picks" id="tagspots" role="group" aria-label="Places to try"><button type="button" data-p="1.4,1.3,48">Coming from the station</button><button type="button" data-p="2.75,2.95,5">Two tags in view</button><button type="button" data-p="3.713,3.009,60">Lined up to score</button></div>
+        <label class="ck"><input type="checkbox" id="aim" checked>Keep it facing the reef</label>
+        <label class="sl">Turn the robot<output id="turnv"></output><input type="range" id="turn" min="-180" max="180" value="50"></label>
+        <label class="sl">Gyro error<output id="gyrov"></output><input type="range" id="gyro" min="-5" max="5" value="0"></label>
+        <dl class="think" id="tagsay"></dl>
+      </div>
+    </div>
+  </section>
+  <section class="in cols">
+    <div><h2>Why it is so picky about tags</h2>
+      <p>A wrong position is worse than an old one, because the robot would drive to the wrong place with full confidence. So a reading has to earn its way in.</p>
+      <div class="scroll"><table><thead><tr><th>The rule</th><th>Why</th></tr></thead><tbody>
+      <tr><td>Only the tag on the face it is driving to</td><td>The left side auto sees tag 21 for a moment on its way to tag 20. Following it would mean the wrong face</td></tr>
+      <tr><td>The tag moves the robot on the map, but never turns it</td><td>One small flat tag is good at distance and poor at angle. The gyro is the other way around</td></tr>
+      <tr><td>A jump of over a meter has to repeat for 0.3 s</td><td>One odd reading could be a glint. The same answer for 0.3 s is a robot that got hit</td></tr>
+      <tr><td>It will not let go while the camera disagrees</td><td>It waits up to 0.6 s for the two to agree, then scores anyway</td></tr></tbody></table></div></div>
+    <div><h2>The last bit is done blind</h2>
+      <p>The robot scores with a branch in front of it, and the tag sits between the two branches. Up close, the tag slides out of the side of the picture. In every run above, it is gone for the last 0.7 to 1.1 s before the coral drops.</p>
+      <p>That is fine if the last reading was good, because the wheels only have to carry it the last 2 to 10 in. It does mean a hard hit in that last moment goes unnoticed. A second camera, aimed to see the tag from there, would close that gap.</p>
+      <p class="dls"><a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/subsystems/vision/SingleTagFix.java">The math, one tag to a position</a><a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/subsystems/vision/Vision.java">The rules, use it or not</a></p></div>
+  </section>
+  <section class="in cols">
+    <div>
+      <h2>Why one button does all of it</h2>
+      <p>The reef has twelve nearly identical places to score. Most of the time in a trip is lining up, so we took lining up away from the driver. The driver holds a trigger, and the robot finishes the approach.</p>
+      <p>Letting go of the trigger cancels it at once. The autos are built from the same command, so every teleop score is also a test of the autos.</p>
+    </div>
+    <div class="codebox">
+      <div class="codehead"><a href="https://github.com/kl26436/ClaudeBot/blob/51361357f5fa46b8f76b80269d6948102113fd8a/src/main/java/frc/robot/RobotContainer.java#L188-L189">RobotContainer.java</a><button type="button" id="copy">Copy</button></div>
+<pre><code id="src">// Right trigger: score on the right-hand branch.
+// Left trigger: the left-hand one.
+controller.rightTrigger().and(playing)
+    .whileTrue(scoreOnNearestFace(false));
+controller.leftTrigger().and(playing)
+    .whileTrue(scoreOnNearestFace(true));</code></pre>
+      <p class="small"><code>whileTrue</code> runs the command only while the trigger is held. <code>playing</code> turns false once the climb starts, so a stray press does nothing.</p>
+    </div>
+  </section>
+  <section class="in cols">
+    <div><h2>Every auto we can pick</h2>
+      <div class="scroll"><table class="tw"><thead><tr><th>Auto</th><th>What it does</th><th>Points</th></tr></thead><tbody>
+      <tr><td>Leave</td><td>Drives off the line</td><td>3</td></tr><tr><td>One coral, right, center or left</td><td>Leaves and scores on L4</td><td>10</td></tr><tr><td>Center, coral then ball</td><td>H on L4, then the ball from that face into the net</td><td>14</td></tr><tr class="hl"><td>Three coral, right or left</td><td>Two trips to the station, all on L4</td><td>24</td></tr></tbody></table></div>
+      <p>There is one for every starting spot, so our partners can start where they like. Each step has a time limit, so a late coral costs one piece and not the whole auto.</p></div>
+    <div><h2>What the driver holds</h2>
+      <div class="scroll"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>Sticks</td><td>Drive and turn</td></tr><tr><td>Y, X, B, A</td><td>Pick L4, L3, L2 or L1 for the next score</td></tr><tr><td>Triggers, held</td><td>Score on the left or right branch of the nearest face</td></tr><tr><td>Right bumper, held</td><td>Pick up at the nearest station</td></tr><tr><td>Left bumper, held</td><td>Take the ball off the nearest face</td></tr><tr><td>D-pad up, down</td><td>Ball to the net, or the processor</td></tr><tr><td>D-pad right, held</td><td>Climb</td></tr><tr><td>Back</td><td>Stow and cancel</td></tr></tbody></table></div></div>
+  </section>
+  <section class="in cols">
+    <div><h2>How the code is laid out</h2>
+      <p>A request starts at the top and is passed down until something moves. Each layer knows one thing and nothing about the others.</p>
+      <ol class="layers"><li><b>Who asks</b><span>The driver or an auto. <a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/RobotContainer.java">Buttons</a>, <a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/autos/AutoFactory.java">autos</a></span></li><li><b>Command</b><span>Knows what scoring means. <a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/commands/ScoreCommands.java">ScoreCommands</a></span></li><li><b>Decider</b><span>Picks an order of moves that keeps the wrist clear. <a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/subsystems/SuperstructurePlanner.java">SuperstructurePlanner</a></span></li><li><b>Mechanisms</b><span>Know how to reach a height or an angle. <a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/subsystems/elevator/Elevator.java">Elevator</a>, <a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/subsystems/wrist/Wrist.java">Wrist</a>, <a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/subsystems/climber/Climber.java">Climber</a></span></li><li class="edge"><b>Motors</b><span><a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/subsystems/elevator/ElevatorIOTalonFX.java">Real ones</a>, or <a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/subsystems/elevator/ElevatorIOSim.java">simulated ones</a></span></li></ol>
+      <p>Everything above the last layer is the same code on the robot and in the simulator. So a test in the simulator is a test of the real thing.</p></div>
+    <div><h2>What the simulator cannot tell us</h2>
+      <div class="scroll"><table><thead><tr><th>It can show</th><th>Only a robot can show</th></tr></thead><tbody>
+      <tr><td>The logic is right</td><td>The claw grips a ball</td></tr><tr><td>A mechanism gets there in time</td><td>The robot stays upright with the elevator up</td></tr><tr><td>An auto fits in 15 s</td><td>How late the camera's picture is</td></tr><tr><td>The climb steps run in order</td><td>A real cage stays on the fork</td></tr></tbody></table></div>
+      <p>The tests are honest about scoring. A coral only counts if it would have landed on a branch from where the robot really was, not from where it thought it was. There are 197 test methods, and every auto has to score exactly the branches it lists, on both alliances.</p></div>
+  </section>
+  <section class="in">
+    <h2>Get the code</h2>
+    <p>All of it is public: the robot code, the simulator, the tests and the 3D robot for AdvantageScope. It is Java on WPILib 2026.</p>
+    <p class="dls"><a href="https://github.com/kl26436/ClaudeBot">Robot code on GitHub</a><a href="https://github.com/kl26436/ClaudeBot/blob/main/README.md">How to build and simulate it</a><a href="https://github.com/kl26436/ClaudeBot/tree/main/src/test/java/frc/robot">The tests</a><a href="https://github.com/kl26436/ClaudeBot/blob/main/docs/open-numbers.md">Numbers still to measure</a><a href="https://github.com/kl26436/ClaudeBot/tree/main/ascope">AdvantageScope model</a></p>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>A real camera. The simulator's picture arrives instantly and a real one is late. At 3 m/s, that delay alone is about 7 cm of error, more than twice what the release check allows.</p></section>
+</article>
+</main>
+<p id="toast" role="status" hidden></p>
+<dialog id="sheet" aria-label="Drawing"><div class="sheetbar"><b id="sheetname"></b><button type="button" id="sheetclose">Close</button></div><div class="sheetview"><img id="sheetimg" alt=""></div></dialog>
+
+<nav class="next in" id="next" aria-label="Next chapter"></nav>
+
+<div id="stage" class="stage" hidden>
+  <canvas id="view" tabindex="0" role="img" aria-label="3D view. Drag, or use the arrow keys, to turn it."></canvas>
+  <p id="load" class="load" role="status">Loading the robot</p>
+  <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="field.js"></script>
+<script src="stage.js"></script>
+<!-- kit.js, then one line for each idea file -->
+<script src="ideas/kit.js"></script>
+<script src="ideas/field.js"></script>
+<script src="ideas/2025-throw-to-reef.js"></script>
+<script src="ideas/2025-floor-auto.js"></script>
+<script src="ideas/2025-net-not-processor.js"></script>
+<script src="ideas/2025-skip-the-park.js"></script>
+<script src="ideas/2025-force-coop.js"></script>
+<script src="ideas/2025-steal.js"></script>
+<script src="tags.js"></script>
+<script src="tagview.js"></script>
+<script src="plan.js"></script>
+<script src="concept.js"></script>
+<script src="report.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
