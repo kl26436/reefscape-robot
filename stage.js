@@ -40,7 +40,7 @@
     var sc = document.createElement('canvas'); sc.width = sc.height = 128;
     var sx = sc.getContext('2d'), gr = sx.createRadialGradient(64, 64, 18, 64, 64, 64);
     gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = gr; sx.fillRect(0, 0, 128, 128);
-    var shadow = new T.Mesh(new T.PlaneGeometry(64, 64), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false }));
+    var shadow = new T.Mesh(new T.PlaneGeometry(64, 64), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false, fog: false }));
     shadow.position.z = 0.3; root.add(shadow);
 
     var S = [], GG = [], M = {}, meshes = [], samples = {}, dirty = true, loaded = false;
@@ -147,13 +147,23 @@
       ball = F.makeAlgae(); ball.position.set(-8.3, 0, 9.8); ball.visible = false; GG[2].wrist.add(ball);   // gripped by the claw, wrist stowed
     }
     function setMode(m) {
-      mode = m; endBuild(); if (m !== 'robot') field();
+      mode = m; endBuild(); unspot(); if (m !== 'robot') field();
       if (F) { F.group.visible = m !== 'robot'; F.reefAlgae.forEach(function (o) { o.visible = true; }); }
       robot.visible = shadow.visible = m !== 'reef';
       place.x = place.y = place.h = place.tip = place.lift = 0; put(); clearScored(); if (path) { path.parent.remove(path); path = null; }
       if (held) held.visible = ball.visible = false; if (ghost) ghost.visible = false; sight(null); zones([]); cage(null); unmark(); dirty = true;
     }
     function clearScored() { scored.forEach(function (o) { o.parent.remove(o); }); scored = []; }
+
+    // ---- the field coming out of the page's own yellow: 0 hides it, 1 shows all of it, null switches this off ----
+    function haze(k) {
+      if (k === null) { if (scene.fog) { scene.fog = null; if (F && mode !== 'robot') F.group.visible = true; dirty = true; } return; }
+      if (!scene.fog) scene.fog = new T.Fog(getComputedStyle(canvas.parentNode).getPropertyValue('--play') ? tint() : 0xffc917, 1, 2);
+      field(); F.group.visible = k > 0; var far = k >= 1 ? 1e6 : 60 + k * k * 1100; scene.fog.near = k >= 1 ? 9e5 : far - 60 - 240 * k; scene.fog.far = far; dirty = true;
+    }
+    function tint() { var e = document.createElement('i'); e.style.color = 'var(--play)'; canvas.parentNode.append(e); var c = getComputedStyle(e).color; e.remove(); return new T.Color(c); }
+    // draw everything once, out of sight, so nothing has to be prepared in the middle of scrolling
+    function warm() { size(); haze(.5); held.visible = ball.visible = true; F.group.visible = true; renderer.render(scene, camera); held.visible = ball.visible = false; dirty = true; }
 
     // ---- the camera's view: a wedge on the field, a line to the tag it reads, and a number over the tag it wants ----
     var eye = null;
@@ -238,7 +248,7 @@
         var idx = m.w === 2 ? new Uint16Array(buf, J.idx_offset + m.i0, m.ni) : new Uint32Array(buf, J.idx_offset + m.i0, m.ni);
         var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(new T.BufferAttribute(idx, 1)); g.computeVertexNormals();
         var a = m.color[3], clear = a < 0.99;
-        var mat = new T.MeshStandardMaterial({ color: new T.Color(m.color[0], m.color[1], m.color[2]).convertSRGBToLinear(), metalness: 0.15, roughness: 0.62, transparent: clear, opacity: clear ? Math.max(0.35, a) : 1, side: clear ? T.DoubleSide : T.FrontSide, depthWrite: !clear });
+        var mat = new T.MeshStandardMaterial({ color: new T.Color(m.color[0], m.color[1], m.color[2]).convertSRGBToLinear(), metalness: 0.15, roughness: 0.62, transparent: clear, opacity: clear ? Math.max(0.35, a) : 1, side: clear ? T.DoubleSide : T.FrontSide, depthWrite: !clear, fog: false });
         var mesh = new T.Mesh(g, mat); mesh.userData.i = i; GG[m.sub][m.group].add(mesh);
         meshes.push({ sub: m.sub, group: m.group, geom: g, mesh: mesh, clear: clear, op: mat.opacity, parts: [], all: g.index });
         var q = samples[m.group] || (samples[m.group] = []); for (var n = 0; n < m.nv; n += 7) q.push(pos[n * 3], pos[n * 3 + 1], pos[n * 3 + 2]);
@@ -256,6 +266,24 @@
       unmark(); dirty = true;
     }
 
+    // ---- show some parts where they sit: want(part) picks them, solo hides everything else, still keeps the camera where it is ----
+    var spotted = false;
+    function material() { return NEW || (NEW = new T.MeshStandardMaterial({ color: new T.Color('#1846b8').convertSRGBToLinear(), roughness: 0.55, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, side: T.DoubleSide, fog: false })); }
+    function unspot() { if (!spotted) return; spotted = false; clearNew(); meshes.forEach(function (m) { m.mesh.visible = true; }); plates.forEach(function (o) { o.visible = true; }); focus(null); }
+    function spot(want, o) {
+      o = o || {}; endBuild(); unspot(); spotted = true; unmark(); var box = new T.Box3(), v = new T.Vector3(), hits = 0;
+      meshes.forEach(function (m) {
+        var now = cut(m, function (q) { if (!want({ k: q.k, l: q.l, sub: subs[m.sub] })) return false; hits++; return true; }), mt = m.mesh.material;
+        m.mesh.visible = !o.solo; mt.transparent = true; mt.opacity = 0.13; mt.depthWrite = false; mt.needsUpdate = true; if (!now) return;
+        for (var i = 0; i < now.count; i += 3) box.expandByPoint(v.fromBufferAttribute(m.geom.getAttribute('position'), now.getX(i)).applyMatrix4(M[m.group]));
+        var g = new T.BufferGeometry(); g.setAttribute('position', m.geom.getAttribute('position')); g.setAttribute('normal', m.geom.getAttribute('normal')); g.setIndex(now);
+        var x = new T.Mesh(g, material()); GG[m.sub][m.group].add(x); newMesh.push(x);
+      });
+      plates.forEach(function (p) { p.visible = false; }); shadow.visible = !o.solo; dirty = true; if (!hits || o.still) return hits;
+      var c = box.getCenter(new T.Vector3()), r = box.getSize(new T.Vector3()).length() / 2, k = o.solo ? 0 : r < 8 ? 0.1 : 0.35, d = o.solo ? Math.max(5, r * 4.6) : Math.max(r < 8 ? 62 : 100, Math.min(170, r * 4.5));
+      view({ az: (c.y > 2 ? -1 : 1) * (c.x < -5 ? 142 : 38), el: 20, d: d, x: c.x * (1 - k), y: c.z * (1 - k) + 20 * k, z: -c.y * (1 - k) }, o.ms); return hits;
+    }
+
     // ---- step-by-step assembly: steps[] and fasteners come from data/assembly.json and data/fasteners.json ----
     var asm = null, newMesh = [], fast = [], NEW = null, FAST = null, FASTNEW = null;
     function endBuild() {
@@ -265,9 +293,8 @@
     }
     function clearNew() { newMesh.forEach(function (o) { o.parent.remove(o); o.geometry.dispose(); }); newMesh = []; }
     function build1(set, F) {
-      endBuild(); asm = { p: {}, f: {}, steps: set.steps };
-      if (!NEW) { var c = function (h) { return new T.Color(h).convertSRGBToLinear(); };
-        NEW = new T.MeshStandardMaterial({ color: c('#1846b8'), roughness: 0.55, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, side: T.DoubleSide });
+      endBuild(); unspot(); asm = { p: {}, f: {}, steps: set.steps };
+      material(); if (!FAST) { var c = function (h) { return new T.Color(h).convertSRGBToLinear(); };
         FAST = new T.MeshStandardMaterial({ color: c('#2b2f36'), roughness: 0.5, metalness: 0.4 }); FASTNEW = new T.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.95 }); }
       set.base.forEach(function (i) { asm.p[i] = -1; }); set.basef.forEach(function (i) { asm.f[i] = -1; });
       set.steps.forEach(function (q, n) { q.p.forEach(function (i) { asm.p[i] = n; }); q.f.forEach(function (i) { asm.f[i] = n; }); });
@@ -304,7 +331,7 @@
       plates.forEach(function (o) { o.parent.remove(o); }); plates = []; if (!url || !loaded) return;
       var bi = subs.indexOf('Bumpers'), b = new T.Box3(); if (bi < 0) return;
       meshes.forEach(function (m) { if (m.sub === bi) { m.geom.computeBoundingBox(); b.union(m.geom.boundingBox); } });
-      var h = (b.max.z - b.min.z) * 0.72, w = h * aspect, mat = new T.MeshBasicMaterial({ map: new T.TextureLoader().load(url, function () { dirty = true; }), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
+      var h = (b.max.z - b.min.z) * 0.72, w = h * aspect, mat = new T.MeshBasicMaterial({ map: new T.TextureLoader().load(url, function () { dirty = true; }), transparent: true, polygonOffset: true, polygonOffsetFactor: -2, fog: false });
       [[0, b.min.y - 0.06, 0], [0, b.max.y + 0.06, Math.PI], [b.max.x + 0.06, 0, Math.PI / 2], [b.min.x - 0.06, 0, -Math.PI / 2]].forEach(function (q) {
         var o = new T.Mesh(new T.PlaneGeometry(w, h), mat); o.rotation.order = 'ZXY'; o.rotation.set(Math.PI / 2, 0, q[2]); o.position.set(q[0], q[1], (b.max.z + b.min.z) / 2); GG[bi].frame.add(o); plates.push(o);
       });
@@ -347,6 +374,8 @@
         if (!ghost && o) { ghost = new T.Mesh(new T.BoxGeometry(34.5, 34.5, 30), new T.MeshBasicMaterial({ color: 0x9db8ff, transparent: true, opacity: 0.5, depthWrite: false })); root.add(ghost); }
         if (ghost) { ghost.visible = !!o; if (o) { ghost.position.set(o.x, o.y, 15); ghost.rotation.z = o.h; } } dirty = true;
       },
+      spot: spot, unspot: function () { unspot(); shadow.visible = true; },
+      haze: haze, warm: warm, quality: function (r) { if (renderer.getPixelRatio() > r) renderer.setPixelRatio(r); },
       sight: sight, zones: zones, toss: toss, cage: cage,
       algae: function (list) { field(); F.reefAlgae.forEach(function (o, i) { o.visible = list[i]; }); dirty = true; },
       scored: function (list) { clearScored(); list.forEach(function (e) { var o = F.scoredAt(e.branch, e.level); if (o) scored.push(o); }); dirty = true; },

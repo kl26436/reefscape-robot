@@ -20,7 +20,7 @@
 <header class="bar">
   <a class="name" href="#home"><b data-brand-text="number"></b> <span data-brand-text="name"></span></a>
   <nav id="nav" aria-label="Chapters">
-    <a href="#game">Game</a><a href="#type">Robot type</a><a href="#concept">Concept</a><a href="#design">Design</a><a href="#cad">CAD</a><a href="#math">Math</a><a href="#build">Build</a><a href="#code">Code</a><a href="#drive">Drive</a>
+    <a href="#game">Game</a><a href="#type">Robot type</a><a href="#concept">Concept</a><a href="#design">Design</a><a href="#cad">CAD</a><a href="#math">Math</a><a href="#build">Build</a><a href="#code">Code</a><a href="#drive">Drive</a><a href="#pit">Pit</a>
   </nav>
 </header>
 
@@ -32,6 +32,7 @@
       <div class="slot" data-slot="home"></div>
       <div class="in beats" id="beats">
         <div class="beat title"><h1 class="team"><b data-brand-text="number"></b><span data-brand-text="name"></span></h1><p class="tag" data-brand-text="line"></p><p class="cue">Scroll to build it and play a match. <a href="#chapters" id="skip">Skip to the chapters</a></p></div>
+        <button type="button" class="go" id="watch">Play it for me</button>
       </div>
       <div class="meter" aria-hidden="true"><i id="meter"></i></div>
     </div>
@@ -46,6 +47,7 @@
     <a href="#build"><b>Build</b><span>130 parts, and an order that cannot be shuffled.</span><em>Put it together</em></a>
     <a href="#code"><b>Code</b><span>It puts three coral on the top level by itself, in simulation.</span><em>Watch it run</em></a>
     <a href="#drive"><b>Drive</b><span>Hold one trigger and it lines itself up. Try to beat 17 pieces.</span><em>Drive the robot</em></a>
+    <a href="#pit"><b>Pit</b><span>Eight steps say whether it is ready to play.</span><em>Run the pit check</em></a>
   </section>
   <section class="in">
     <h2>Take the files</h2>
@@ -635,7 +637,8 @@
     <h2>How each part gets made</h2>
     <p>Pick a machine to see what it makes, then a part to see its drawing, its holes and the steps. The letters say where it goes: D drivebase, E elevator, W wrist, C claw, F funnel, CL climber, EL electronics, BU bumpers.</p>
     <div class="machines" id="machines" role="group" aria-label="Machines"></div>
-    <div class="partbox"><div class="partlist" id="partlist" role="group" aria-label="Parts"></div><div id="partpage" class="partpage" aria-live="polite"></div></div>
+    <div class="partbox"><div class="partlist" id="partlist" role="group" aria-label="Parts"></div><div class="partcol"><div id="pslot" class="slot" hidden></div><div id="pbar" class="pbar" hidden><p id="psay" role="status"></p><div class="dls"><button type="button" id="pclose">Close the 3D view</button></div></div><div id="partpage" class="partpage"></div></div></div>
+    <p class="dls"><button type="button" id="printall">Print job sheets for every part on this machine</button></p>
     <h3>Shopping and hardware lists</h3>
     <p class="dls"><a class="dl" href="files/lists/reefscape_purchase_list.csv" download>Everything to buy, CSV <small>17 KB</small></a><a class="dl" href="files/lists/reefscape_mcmaster.csv" download>McMaster part numbers, CSV <small>3 KB</small></a><a class="dl" href="files/lists/reefscape_fasteners.csv" download>Every fastener, CSV <small>3 KB</small></a></p>
   </section>
@@ -700,6 +703,7 @@
   <header class="in top">
     <h1>It puts three coral on the top level by itself</h1>
     <p class="lead">These are recordings of the robot's real code driving a simulated robot. Nobody is touching a controller. It has not run on a real robot yet.</p>
+    <p class="dls"><button type="button" data-to="codemap">See what every button does</button></p>
   </header>
   <section class="play">
     <div class="in">
@@ -797,6 +801,9 @@ controller.leftTrigger().and(playing)
     <p>All of it is public: the robot code, the simulator, the tests and the 3D robot for AdvantageScope. It is Java on WPILib 2026.</p>
     <p class="dls"><a href="https://github.com/kl26436/ClaudeBot">Robot code on GitHub</a><a href="https://github.com/kl26436/ClaudeBot/blob/main/README.md">How to build and simulate it</a><a href="https://github.com/kl26436/ClaudeBot/tree/main/src/test/java/frc/robot">The tests</a><a href="https://github.com/kl26436/ClaudeBot/blob/main/docs/open-numbers.md">Numbers still to measure</a><a href="https://github.com/kl26436/ClaudeBot/tree/main/ascope">AdvantageScope model</a></p>
   </section>
+  <section class="in postered"><div class="posterhead"><h2>What every button does</h2><div class="dls"><button type="button" data-print="code">Print the button map</button><a href="#drive">Try it</a></div></div>
+    <p>One person runs the whole robot with one Xbox controller. The driver picks a level and a branch, and the code does the lining up. These are the buttons in the code today.</p>
+    <div class="poster" id="codemap"></div></section>
   <section class="in doubt"><h2>What could prove this wrong</h2><p>A real camera. The simulator's picture arrives instantly and a real one is late. At 3 m/s, that delay alone is about 7 cm of error, more than twice what the release check allows.</p></section>
 </article>
 
@@ -806,6 +813,8 @@ controller.leftTrigger().and(playing)
     <h1>Hold one trigger and it lines itself up. Try to beat 17 pieces</h1>
     <p class="lead">Plug in an Xbox controller and drive the robot. The buttons, speeds and arm moves are the ones in the robot's code.</p>
   </header>
+  <section class="in postered"><div class="posterhead"><h2>Here is how it works</h2><div class="dls"><button type="button" data-print="drive">Print the button map</button><button type="button" data-to="padsay">Skip to driving</button></div></div>
+    <div class="poster" id="poster"></div></section>
   <section class="play">
     <div class="in drivebox">
       <p id="padsay" role="status"></p>
@@ -819,7 +828,7 @@ controller.leftTrigger().and(playing)
       <div class="deck"><button type="button" class="go" id="dgo">Drive</button><button type="button" id="dagain">Start over</button><button type="button" id="dfull">Full screen</button>
         <div class="picks" id="dcam" role="group" aria-label="Camera"><button type="button" data-k="driver" aria-pressed="true">Driver station</button><button type="button" data-k="follow" aria-pressed="false">Behind the robot</button><button type="button" data-k="top" aria-pressed="false">From above</button></div></div>
       <div class="padmap" id="padmap">
-        <div class="padhead"><h2>Controller map</h2><p id="mapsay" role="status">Pick a line to change its button.</p></div>
+        <div class="padhead"><h2>Change a button, or use this one on a phone</h2><p id="mapsay" role="status">Pick a line to change its button.</p></div>
         <ul id="map0"></ul>
         <svg id="padsvg" viewBox="0 0 760 480" role="group" aria-label="An Xbox controller you can press"></svg>
         <ul id="map1"></ul>
@@ -842,6 +851,34 @@ controller.leftTrigger().and(playing)
       <p class="dls"><a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/RobotContainer.java">The buttons in the code</a></p></div>
   </section>
   <section class="in doubt"><h2>What could prove this wrong</h2><p>A real match. Here nobody is defending, and every coral arrives on time. If a driver scores 17 pieces on this page, expect fewer on a real field.</p></section>
+</article>
+
+<!-- ============ PIT ============ -->
+<article data-view="pit" hidden>
+  <header class="in top">
+    <h1>Eight steps say whether it is ready to play</h1>
+    <p class="lead">You do not need to be a driver or a programmer. Look it over, tighten what works loose, then press the buttons in order and watch for one thing at a time.</p>
+  </header>
+  <section class="play"><div class="in pit">
+    <div class="picks" id="pittabs" role="group" aria-label="What to do"><button type="button" data-k="between" aria-pressed="true">Between matches</button><button type="button" data-k="system" aria-pressed="false">System check</button><button type="button" data-k="learn" aria-pressed="false">Practice finding problems</button></div>
+    <div class="pitgrid"><div id="pitleft"></div><div class="pit3d"><div class="slot" data-slot="pit"></div><p id="pitshow" role="status"></p></div></div>
+    <div class="deck"><button type="button" id="pitprint">Print both checklists</button><button type="button" id="pitreset">Start over for the next match</button></div>
+  </div></section>
+  <section class="in"><h2>What the dashboard is telling you</h2><p>These are the warnings this robot's code can show, word for word.</p>
+    <div class="scroll"><table id="alerts"></table></div></section>
+  <section class="in cols">
+    <div><h2>Train someone in one evening</h2><ol class="plain">
+      <li>They read the eight steps out loud while you do them.</li><li>They do the steps while you read.</li><li>They do it alone, after you have unplugged one thing with the power off. The coral sensor is a good one.</li><li>They pass when they stop the robot without being told, and say what is wrong.</li></ol>
+      <p>Train a mentor and a student, so one of them can always be in the pit.</p></div>
+    <div><h2>What the code cannot check yet</h2><ul class="plain">
+      <li><strong>There is no "check everything" button.</strong> A person has to press each button and watch.</li>
+      <li><strong>Nothing warns you if the camera is unplugged.</strong> The code records it but shows no alert, so step 3 is a look at the picture.</li>
+      <li><strong>Nothing warns you about a low battery or a missing power hub.</strong></li>
+      <li><strong>Motors are only counted when the code starts.</strong> After you fix a wire, restart the robot code to count again.</li>
+      <li><strong>The climber cannot be tested without opening the funnel.</strong> Do that once in the morning with a programmer, then reset it.</li>
+      <li><strong>No button spits a coral out in the pit.</strong> Turn the robot off and pull it out by hand.</li></ul></div>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>The real robot. It has not been built, so nobody has seen what works loose first. These lists come from the CAD, the fastener list and the code. After the first event, move whatever actually came loose to the top.</p></section>
 </article>
 </main>
 <p id="toast" role="status" hidden></p>
@@ -871,9 +908,14 @@ controller.leftTrigger().and(playing)
 <script src="tagview.js"></script>
 <script src="plan.js"></script>
 <script src="concept.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="sheet.js"></script>
 <script src="drive-sim.js"></script>
+<script src="film.js"></script>
 <script src="drive.js"></script>
+<script src="pit.js"></script>
 <script src="report.js"></script>
 <script src="app.js"></script>
+<div id="job" hidden></div>
 </body>
 </html>

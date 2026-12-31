@@ -19,36 +19,61 @@ const plateReady = (async () => {
 })();
 
 // ---------- home: scroll to build the robot and play a match ----------
-// len is the scroll length in screens. go(k) draws the moment k, from 0 to 1. cam gives the camera at both ends.
-const field = (id, a, b) => k => { const r = runs.find(q => q.id === id), t = mix(a, b, k), s = sample(t, r), px = s[1] * IN, py = s[2] * IN;
-  st.set({ c: s[4], th: s[5], psi: 90, tray: 0, apart: 0 }); st.place({ x: px, y: py, h: s[3] * Math.PI / 180, tip: 0 }); st.hold(!!s[6]); st.ball(!!s[7]);
-  const ev = r.events.filter(e => e.t <= t && e.what === 'coral'), had = r.samples.some(q => q[0] <= t && q[7]), key = id + ev.length + had; if (key !== drawn) { drawn = key; st.scored(ev); st.algae([1, 1, 1, had ? 0 : 1, 1, 1]); } return [px, py]; };
-let drawn = '', mode = '';
-const robotCam = (a, b) => k => ({ x: 0, z: 0, ...Object.fromEntries(Object.keys(a).map(n => [n, mix(a[n], b[n], ease(k))])) });
-const chase = (a, b) => (k, p) => { const o = Object.fromEntries(Object.keys(a).map(n => [n, mix(a[n], b[n], ease(k))])); return { az: o.az, el: o.el, d: o.d, y: o.y, x: mix(176, p[0], o.f), z: -mix(158, p[1], o.f) }; };
+// One shot from start to finish: the robot comes together on its starting line, the field appears around it, and film.js plays the match.
+// len is the scroll length in screens. to is the moment of the film where the beat ends (null while the robot is being built).
 const BEATS = [
-  { len: .9, mode: 'robot', go: k => st.set({ c: 0, th: -90, psi: 90, tray: 0, apart: 1 - ease(k) * .15 }), cam: robotCam({ az: 24, el: 16, d: 285, y: 46 }, { az: 50, el: 15, d: 270, y: 44 }) },
-  { len: 1.5, mode: 'robot', h: 'It starts as 130 made parts', t: 'Seven mechanisms, worked out in CAD down to every hole. This is that model.', go: k => st.set({ c: 0, th: -90, psi: 90, tray: 0, apart: .85 * (1 - ease(k)) }), cam: robotCam({ az: 50, el: 15, d: 270, y: 44 }, { az: 150, el: 12, d: 118, y: 21 }) },
-  { len: 1.1, mode: 'robot', h: 'It folds under 42 inches', t: 'Then three stages slide out of each other, and the wrist rides 66 inches up to the top level of the reef.', go: k => st.set({ c: 66 * ease(k), th: mix(-90, -52.8, ease(Math.min(1, k * 1.6))), psi: 90, tray: 0, apart: 0 }), cam: robotCam({ az: 150, el: 12, d: 118, y: 21 }, { az: 58, el: 7, d: 225, y: 52 }) },
-  { len: 1.6, mode: 'run', h: 'The match starts', t: 'No driver yet. It leaves the line and puts its first coral on the top level in 1.9 seconds. That is 10 points.', go: field('centre_h_algae', 0, 2.7), cam: chase({ az: 112, el: 17, d: 330, y: 36, f: .8 }, { az: 84, el: 11, d: 235, y: 44, f: .6 }) },
-  { len: 1.6, mode: 'run', h: 'It clears the ball', t: 'The claw pulls the algae off the same face, which opens two more branches. The ball goes in the net for 4.', go: field('centre_h_algae', 2.7, 7.2), cam: chase({ az: 84, el: 11, d: 235, y: 44, f: .6 }, { az: 122, el: 13, d: 320, y: 50, f: .9 }) },
-  { len: 1.8, mode: 'run', h: 'Then trip after trip', t: 'Station, reef, station. The driver holds one trigger, and the robot lines itself up. One trip takes 6.2 seconds in simulation.', go: field('teleop_cycle', 0, 6.2), cam: chase({ az: 215, el: 30, d: 330, y: 26, f: .6 }, { az: 285, el: 20, d: 300, y: 36, f: .6 }) },
-  { len: 1.7, mode: 'robot', h: 'And it leaves the floor', t: 'The funnel swings away, the fork drops, and two winches lift the whole robot on the deep cage. 12 points, held by steel after the power goes off.', go: k => { const c = runs.find(r => r.id === 'climb'), s = sample(k * 9.5, c), up = k * 9.5 > c.events.find(e => e.what === 'WINDING').t; st.place({ lift: up ? Math.max(0, s[3] - 25) / 63 * 5 : 0 }); st.set({ c: s[1], th: s[2], psi: s[3], tray: s[4], apart: 0 }); }, cam: robotCam({ az: 150, el: 12, d: 150, y: 24 }, { az: 214, el: 10, d: 160, y: 26 }) },
+  { len: .8 },
+  { len: 1.5, h: 'It starts as 130 made parts', t: 'Seven mechanisms, worked out in CAD down to every hole. This is that model.' },
+  { len: 1.4, h: 'It folds under 42 inches', t: 'Then three stages slide out of each other, and the wrist rides 66 inches up to the top level of the reef.' },
+  { len: 1.3, to: 'coral+', h: 'The match starts', t: 'No driver yet. It leaves the line and puts its first coral on the top level in 1.9 seconds. That is 10 points.' },
+  { len: 1.5, to: 'teleop', h: 'It clears the ball', t: 'The claw pulls the algae off the same face, which opens two more branches. The ball goes in the net for 4.' },
+  { len: 2.3, to: 'climb', h: 'Then trip after trip', t: 'Station, reef, station. The driver holds one button at a time, and the robot lines itself up.' },
+  { len: 2, to: 'done', h: 'And it leaves the floor', t: 'It backs onto the deep cage, the fork swings up, and two winches lift the whole robot. 12 points, held by steel after the power goes off.' },
+  { len: .5 },
 ];
-const LEN = BEATS.reduce((a, b) => a + b.len, 0);
-$('story').style.setProperty('--len', LEN + 1);
-$('beats').insertAdjacentHTML('beforeend', BEATS.slice(1).map(b => `<div class="beat ${b.mode}"><h2>${b.h}</h2><p>${b.t}</p></div>`).join(''));
-const beatEls = all('.beat', $('beats')); let lastY = -1;
-function story(force) {
-  const r = $('story').getBoundingClientRect(), pin = $('story').firstElementChild.offsetHeight, y = Math.max(0, Math.min(1, (60 - r.top) / (r.height - pin)));
-  if (y === lastY && !force) return; lastY = y; $('meter').style.width = y * 100 + '%';
-  let q = y * LEN, i = 0; while (i < BEATS.length - 1 && q > BEATS[i].len) q -= BEATS[i++].len; const b = BEATS[i], k = Math.min(1, q / b.len);
-  beatEls.forEach((e, n) => e.classList.toggle('on', n === i));
-  if (!st || !st.ready() || !runs) return;
-  if (mode !== b.mode + i) { if (force || mode.replace(/\d+$/, '') !== b.mode) st.mode(b.mode); mode = b.mode + i; drawn = ''; if (b.mode === 'robot') st.place({ x: 0, y: 0, h: 0, tip: 0 }); }
-  const p = b.go(k), o = b.cam(k, p), thin = innerWidth < 700; if (thin && i < 2) o.y += 34 * (i ? 1 - ease(k) : 1); if (thin && b.mode === 'run') { o.x = mix(o.x, p[0], .6); o.z = mix(o.z, -p[1], .6); }
-  st.side(thin ? 0 : .15); st.look(o);
+BEATS[7].h = BEATS[6].h; BEATS[7].t = BEATS[6].t;
+const EDGE = BEATS.reduce((a, b) => [...a, a[a.length - 1] + b.len], [0]), LEN = EDGE[BEATS.length];
+// a smooth line through points, which never overshoots them
+function curve(X, Y) {
+  const n = X.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((Y[i + 1] - Y[i]) / (X[i + 1] - X[i]));
+  for (let i = 0; i < n; i++) m.push(!i || i === n - 1 ? 0 : d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]));
+  return x => { if (x <= X[0]) return Y[0]; if (x >= X[n - 1]) return Y[n - 1]; let i = 0; while (x > X[i + 1]) i++; const h = X[i + 1] - X[i], t = (x - X[i]) / h, a = t * t, b = a * t; return (2 * b - 3 * a + 1) * Y[i] + (b - 2 * a + t) * h * m[i] + (3 * a - 2 * b) * Y[i + 1] + (b - a) * h * m[i + 1]; };
 }
+// the camera: place on the scroll, angle round, angle up, distance, height it looks at, how closely it follows the robot
+const CAM = [[0, 202, 16, 285, 46, 1], [.8, 220, 15, 270, 44, 1], [2.1, 300, 12, 135, 23, 1], [3.1, 252, 9, 235, 50, 1], [3.7, 246, 13, 270, 46, 1], [4.6, 262, 17, 300, 40, .75], [5.6, 250, 16, 310, 44, .8], [6.7, 292, 25, 320, 34, .75], [8.2, 298, 26, 320, 34, .75], [9.3, 236, 12, 225, 34, 1], [10.8, 216, 4, 180, 30, 1]];
+const camAt = [1, 2, 3, 4, 5].map(n => curve(CAM.map(c => c[0]), CAM.map(c => c[n])));
+let film = null, clock = null, pos = -1, lastT = 0, drawn = '', auto = false, slow = 0;
+$('story').style.setProperty('--len', LEN + 1);
+$('beats').insertAdjacentHTML('beforeend', BEATS.slice(1, 7).map((b, i) => `<div class="beat run"><h2>${b.h}</h2><p>${b.t}</p></div>`).join(''));
+const beatEls = all('.beat', $('beats'));
+function makeFilm() {
+  film = window.FILM.make(runs.find(r => r.id === 'centre_h_algae')); const T = { ...film.mark, 'coral+': film.mark.coral + .8, done: film.end };
+  const X = [EDGE[3]], Y = [0]; BEATS.forEach((b, i) => { if (b.to) { X.push(EDGE[i + 1]); Y.push(T[b.to]); } }); clock = curve(X, Y);
+}
+const part01 = (q, a, b) => ease(Math.max(0, Math.min(1, (q - a) / (b - a))));
+function shoot(q) {   // draws the moment q, in screens of scrolling
+  const f = film.at(clock(q)), up = q < EDGE[3] ? part01(q, 2.25, 3.05) - part01(q, 3.2, 3.68) : 0, x = f.x * IN, y = f.y * IN;
+  st.set({ c: Math.max(f.c, 66 * up), th: up ? mix(-90, -52.8, Math.min(1, up * 1.6)) : f.w, psi: f.psi, tray: f.tray, apart: 1 - .15 * part01(q, 0, .8) - .85 * part01(q, .8, 2.15) });
+  st.place({ x, y, h: f.h * Math.PI / 180, tip: 0, lift: f.lift }); st.haze(part01(q, 2.9, 3.75)); st.hold(q > 3 && f.coral); st.ball(f.algae);
+  const key = f.scored.length + f.balls.join(''); if (key !== drawn) { drawn = key; st.scored(f.scored); st.algae(f.balls); }
+  st.cage(f.cage && f.psi < 89 && f.tray > 80 ? f.cage.y * IN : null, f.lift > 0 ? f.psi : 0, f.lift);
+  const c = camAt.map(g => g(q)), thin = innerWidth < 700, o = { az: c[0], el: c[1], d: c[2], y: c[3], x: mix(176.75, f.lx * IN, c[4]), z: -mix(158.5, f.ly * IN, c[4]) };
+  if (thin) { o.y += 34 * (1 - part01(q, 1, 2.1)); if (q > 3.7) { o.x = mix(o.x, x, .6); o.z = mix(o.z, -y, .6); } } st.side(thin ? 0 : .15); st.look(o);
+}
+// The picture glides toward where the page is, so a click of the mouse wheel is a glide and not a jump.
+function story(now, force) {
+  const r = $('story').getBoundingClientRect(), pin = $('story').firstElementChild.offsetHeight, room = r.height - pin, dt = Math.min(100, now - lastT || 16); lastT = now;
+  if (auto) { const left = room + r.top - 60; if (left < 2) playStory(false); else scrollBy(0, Math.min(left, carry(dt * room / 46000))); }
+  const goal = Math.max(0, Math.min(1, (60 - $('story').getBoundingClientRect().top) / room)) * LEN, was = pos;
+  pos = force || calm.matches || pos < 0 ? goal : Math.abs(goal - pos) < .0006 ? goal : pos + (goal - pos) * (1 - Math.exp(-dt / 130)); if (pos === was && !force) return;
+  $('meter').style.width = pos / LEN * 100 + '%'; let i = 0; while (i < BEATS.length - 1 && pos > EDGE[i + 1]) i++; i = Math.min(i, 6); beatEls.forEach((e, n) => e.classList.toggle('on', n === i));
+  if (!st || !st.ready() || !film || (r.bottom < 0 && !force)) return; shoot(pos);
+  if (!force && dt > 30) { if (++slow === 25) st.quality(1); } else if (slow > 0 && slow < 25) slow -= .5;   // a slow computer gets a softer picture and keeps moving
+}
+let spare = 0; const carry = v => { spare += v; const n = Math.floor(spare); spare -= n; return n; };   // browsers scroll by whole pixels
+function playStory(go) { auto = go; $('watch').textContent = go ? 'Stop' : 'Play it for me'; $('watch').classList.toggle('going', go); }
+$('watch').hidden = calm.matches; $('watch').onclick = () => playStory(!auto);
+['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, e => { if (auto && !(e.target.closest && e.target.closest('#watch'))) playStory(false); }, { passive: true }));
 $('skip').onclick = e => { e.preventDefault(); $('chapters').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); $('chapters').focus({ preventScroll: true }); };
 
 // ---------- concept ----------
@@ -121,7 +146,7 @@ $('bsay').onclick = e => { const b = e.target.closest('[data-part]'); if (b) { o
 // ---------- build: the parts ----------
 let P = null, mach = '';
 const count = q => q.startsWith('one left') ? 2 : parseInt(q, 10) || 1;
-function parts() { if (P) return; P = []; get('parts.json').then(r => { P = r; machines(); pickMachine('CNC router', 'W-103'); }, () => { P = null; $('machines').textContent = 'The parts did not load. Reload the page to try again.'; }); }
+function parts() { if (P) return; P = []; get('parts.json').then(r => { P = r; machines(); pickMachine('CNC router', 'W-103'); if (wantPart) R.part(wantPart); }, () => { P = null; $('machines').textContent = 'The parts did not load. Reload the page to try again.'; }); }
 function machines() {
   const M = {}; P.forEach(p => { const m = M[p.machine] = M[p.machine] || [0, 0]; m[0]++; m[1] += count(p.qty); }); const L = Object.entries(M).sort((a, b) => b[1][1] - a[1][1]), top = L[0][1][1];
   $('machines').innerHTML = L.map(([n, m]) => `<button type="button" data-k="${n}"><span>${n}</span><i style="width:${m[1] / top * 100}%"></i><b>${m[1]} pieces</b></button>`).join('');
@@ -132,11 +157,33 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 function page(k) {
   const p = P.find(q => q.mark === k), b = all('button', $('partlist')).find(x => x.dataset.k === k); press($('partlist'), b); if (b) b.parentNode.scrollTop = b.offsetTop - b.parentNode.offsetTop - 60;
   const L = i => String.fromCharCode(65 + i);
-  $('partpage').innerHTML = `<h3>${p.mark}: ${p.name}</h3><p class="small">${p.sub}. Make ${p.qty || 'as needed'}${p.stock ? ` from ${esc(p.stock)}${p.size ? `, ${esc(p.size)}` : ''}` : ''}.</p>${partFiles(p)}${p.svg ? `<div class="draw">${p.svg}</div>` : ''}` +
+  $('partpage').innerHTML = `<h3>${p.mark}: ${p.name}</h3><p class="small">${p.sub}. Make ${p.qty || 'as needed'}${p.stock ? ` from ${esc(p.stock)}${p.size ? `, ${esc(p.size)}` : ''}` : ''}.</p><div class="partdo"><div class="dls"><button type="button" data-do="place" aria-pressed="false">Show me on the robot</button><button type="button" data-do="solo" aria-pressed="false">Show it by itself</button><button type="button" data-do="print">Print the job sheet</button>${partFiles(p)}</div><figure class="qr">${window.SHEET.qr('part-' + p.mark)}<figcaption>Open this part on a phone</figcaption></figure></div>${p.svg ? `<div class="draw">${p.svg}</div>` : ''}` +
     (p.holes.length ? `<div class="scroll"><table><thead><tr><th>Hole</th><th>Size</th><th>Drill</th><th>For</th></tr></thead><tbody>${p.holes.map((h, i) => `<tr><td>${L(i)}, ${h.n} of them</td><td>${h.dia} in</td><td>${h.drill || ''}</td><td>${h.use || ''}</td></tr>`).join('')}</tbody></table></div>` : '') +
     `<div class="cols"><div><h3>How it is made</h3><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div><div><h3>How we know it is right</h3><ul>${p.checks.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div></div>`;
 }
-on('machines', k => pickMachine(k)); on('partlist', k => page(k));
+on('machines', k => { pickMachine(k); inPlace(); }); on('partlist', k => { page(k); inPlace(); });
+
+// ---------- a part on the robot, and its job sheet ----------
+// The one 3D view moves down beside the part when asked, and back up to the assembly steps when those are on screen again.
+let how = '';
+const markNow = () => { const b = $('partlist').querySelector('[aria-pressed=true]'); return b && b.dataset.k; };
+function inPlace(next = how) {
+  how = next; all('[data-do]', $('partpage')).forEach(b => b.dataset.do !== 'print' && b.setAttribute('aria-pressed', b.dataset.do === how)); $('pslot').hidden = $('pbar').hidden = !how; if (!how || !st || !st.ready()) return;
+  const k = markNow(), p = P.find(q => q.mark === k); stopBuild(); if ($('stage').parentNode !== $('pslot')) $('pslot').append($('stage')); st.set({ c: 0, th: -90, psi: 90, tray: 0, apart: 0 });
+  const n = st.spot(q => q.k === k, { solo: how === 'solo' }); $('psay').textContent = !n ? `${k} is not in the 3D model. Its drawing is below.` : how === 'solo' ? `${k} by itself. Drag to turn it.` : `${k} is in blue, on the ${p.sub.toLowerCase()}. Drag to look around.`;
+}
+function backToSteps() { const s = document.querySelector('[data-slot=build]'); if ($('stage').parentNode === s) return; s.append($('stage')); inPlace(''); if (st && st.ready()) { st.unspot(); if (A) { st.build(A[set], F); show(step); } } }
+if (window.IntersectionObserver) new IntersectionObserver(e => { if (view === 'build' && e[e.length - 1].isIntersecting) backToSteps(); }, { threshold: .15 }).observe(document.querySelector('[data-slot=build]'));
+$('pclose').onclick = () => inPlace('');
+$('partpage').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; if (b.dataset.do === 'print') return window.SHEET.print([job(P.find(q => q.mark === markNow()))]); inPlace(how === b.dataset.do ? '' : b.dataset.do); if (how) $('pslot').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); });
+$('printall').onclick = () => window.SHEET.print(P.filter(p => p.machine === mach).map(job));
+function job(p) {
+  const L = i => String.fromCharCode(65 + i), fact = (a, b) => b ? `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>` : '';
+  return `<header><div><h1>${p.mark}: ${p.name}</h1><dl>${fact('Make', p.qty || 'As needed')}${fact('Made on', p.machine)}${fact('For', p.sub)}${fact('From', p.stock)}${fact('Size', p.size)}</dl></div><figure>${window.SHEET.qr('part-' + p.mark)}<figcaption>Scan for the 3D view and files</figcaption></figure></header>` +
+    (p.svg ? `<div class="draw">${p.svg}</div>` : '') + (p.holes.length ? `<table><thead><tr><th>Hole</th><th>How many</th><th>Size</th><th>Drill</th><th>For</th></tr></thead><tbody>${p.holes.map((h, i) => `<tr><td><b>${L(i)}</b></td><td>${h.n}</td><td>${h.dia} in</td><td>${h.drill || ''}</td><td>${h.use || ''}</td></tr>`).join('')}</tbody></table>` : '') +
+    `<div class="two2"><div><h2>How to make it</h2><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div><div><h2>Check it</h2><ul class="box">${p.checks.map(s => `<li>${esc(s)}</li>`).join('')}<li>Write ${p.mark} on the part.</li></ul><p class="sign">Made by <i></i></p><p class="sign">Checked by <i></i></p></div></div><footer>Proposed steps, worked out from the drawing. Check them with a mentor before cutting.</footer>`;
+}
+let wantPart = '';
 
 // ---------- build: wiring ----------
 let W = null, cutBus = -1, cutAt = -1;
@@ -202,19 +249,21 @@ function tooth() {
 }
 ['tw', 'tr'].forEach(i => $(i).oninput = tooth); tooth();
 
-return {
+const R = {
+  part(k) { wantPart = k; if (!P || !P.length) return; const p = P.find(q => q.mark.toLowerCase() === k.toLowerCase()); wantPart = ''; if (!p) return; openPart(p.mark); setTimeout(() => $('partpage').scrollIntoView({ block: 'start' }), 60); },
   enter(v, s) {
     st = s; const was = view; view = v; if (was !== v) { stopShow(); stopBuild(); }
     if (!st) return; if (v !== 'home') st.side(0); if (st.ready() && plate) st.number(plate.url, plate.aspect);
-    if (v === 'home') { mode = ''; story(true); }
+    if (v === 'home') { drawn = ''; if (st.ready()) st.warm(); story(performance.now(), true); } else { st.haze(null); playStory(false); }
     if (v === 'build') { build(); }
   },
-  open(v) { if (v === 'concept') concept(); if (v === 'build') { parts(); hub(); } if (v === 'cad') { if (!$('sheets').children.length) sheets(0); } },
-  runs(r, f) { runs = r; sample = f; if (view === 'home') story(true); },
+  open(v) { how = ''; $('pslot').hidden = $('pbar').hidden = true; if (v === 'concept') concept(); if (v === 'build') { parts(); hub(); } if (v === 'cad') { if (!$('sheets').children.length) sheets(0); } },
+  runs(r, f) { runs = r; sample = f; makeFilm(); if (view === 'home') story(performance.now(), true); },
   tick(now) {
-    if (view === 'home') story();
+    if (view === 'home') story(now);
     if (view === 'concept' && showAt >= 0 && now > showNext) { const L = SHOW[which]; if (showAt >= L.length) stopShow(); else { setPose(L[showAt++]); showNext = now + (L[showAt - 1] === 'climb' ? 5200 : 3400); } }
     if (view === 'build' && playing && A && now > nextAt) { if (step >= A[set].steps.length - 1) stopBuild(); else { show(step + 1); nextAt = now + 2600; } }
   },
 };
+return R;
 })();

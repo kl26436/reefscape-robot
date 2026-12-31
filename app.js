@@ -3,7 +3,7 @@
 const $ = i => document.getElementById(i), all = (s, r = document) => [...r.querySelectorAll(s)];
 const fmt = (x, d = 0) => x.toFixed(d).replace('-', '−'), deg = x => fmt(x) + '°';
 const CH = [['game', 'The top level is always open, so the trip sets the score'], ['type', 'One layout covers every job we ranked as a must'], ['concept', 'Coral goes in the back and out the front'], ['design', 'The layout held up. Seven details did not'],
-  ['cad', 'The design is finished, and it is 1.5 lb too heavy'], ['math', 'With the elevator up, half a g is enough to tip it over'], ['build', '130 parts, and an order that cannot be shuffled'], ['code', 'It puts three coral on the top level by itself'], ['drive', 'Hold one trigger and it lines itself up. Try to beat 17 pieces']];
+  ['cad', 'The design is finished, and it is 1.5 lb too heavy'], ['math', 'With the elevator up, half a g is enough to tip it over'], ['build', '130 parts, and an order that cannot be shuffled'], ['code', 'It puts three coral on the top level by itself'], ['drive', 'Hold one trigger and it lines itself up. Try to beat 17 pieces'], ['pit', 'Eight steps say whether it is ready to play']];
 const bar = (name, val, w, o = {}) => `<div class="b ${o.cls || ''}"><span>${name}</span><b>${val}</b><div class="t"><i style="width:${Math.max(0, Math.min(100, w))}%"></i>${o.mark ? `<u style="left:${o.mark}%"></u>` : ''}</div>${o.note ? `<span class="lim">${o.note}</span>` : ''}</div>`;
 const press = (box, b) => all('button', box).forEach(x => x.setAttribute('aria-pressed', x === b));
 
@@ -278,7 +278,7 @@ function enter() {
   if (!st) return; const slot = document.querySelector(`[data-slot="${view}"]`);
   $('stage').hidden = !slot; if (slot) slot.append($('stage'));
   $('load').hidden = view === 'game' || st.ready(); if (robotFailed) $('load').hidden = view === 'game';
-  st.focus(null); st.mode(view === 'game' ? 'reef' : view === 'code' || view === 'drive' ? 'run' : 'robot'); press($('subs'), $('subs').children[0]);
+  st.focus(null); st.mode(view === 'game' ? 'reef' : view === 'code' || view === 'drive' || view === 'home' ? 'run' : 'robot'); press($('subs'), $('subs').children[0]);
   if (view === 'game') { st.algae(on); st.view({ az: 118, el: 18, d: 265, x: 176.75, y: 33, z: -158.5 }, 0); }
   if (view === 'design') mech < 0 ? change(cur) : part(mech);
   if (view === 'cad') { press($('poses'), $('poses').children[0]); go('stow'); }
@@ -286,13 +286,14 @@ function enter() {
   if (view === 'math') { tipNow = 0; st.view({ az: 8, el: 7, d: 290, y: 46 }); tip(); }
   if (view === 'code' && run) { setRun(); fieldCam(0); show(); }
   if (view === 'drive') window.DRIVER.enter(st); else window.DRIVER.leave();
+  if (view === 'pit') window.PIT.enter(st); else window.PIT.leave();
 }
 function route(first) {
-  const k = location.hash.slice(1), n = CH.findIndex(c => c[0] === k); view = n < 0 ? 'home' : k; play(false);
+  const h = location.hash.slice(1), k = /^part-/.test(h) ? 'build' : h, n = CH.findIndex(c => c[0] === k); view = n < 0 ? 'home' : k; play(false);
   all('[data-view]').forEach(a => a.hidden = a.dataset.view !== view);
   all('#nav a').forEach(a => { const on = a.hash === '#' + view; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) a.parentNode.scrollLeft = a.offsetLeft - a.parentNode.offsetLeft - 60; });
   const nx = CH[n + 1]; $('next').hidden = n < 0; $('next').innerHTML = n < 0 ? '' : nx ? `<a href="#${nx[0]}">Next<b>${nx[1]}</b></a>` : '<a href="#home">That is the whole robot<b>Back to the start</b></a>';
-  window.REPORT.open(view); enter(); chart(); if (first !== true) scrollTo(0, 0);
+  window.REPORT.open(view); enter(); chart(); if (first !== true) scrollTo(0, 0); if (h !== k) window.REPORT.part(h.slice(5));
 }
 try {
   st = window.makeStage($('view'), {

@@ -82,7 +82,7 @@
       if (a === 'left' || a === 'right') { if (!s.coral) return say('nocoral'); if (s.algae) return say('ballfirst'); const b = 2 * near(s.x, s.y) + (a === 'left' ? 0 : 1); begin('score', scorePose(b), { b, level: s.level, hold: a }); }
       if (a === 'station') { if (s.coral) return say('hascoral'); if (s.algae) return say('ballfirst'); const k = hyp(STATION[0].x - s.x, STATION[0].y - s.y) <= hyp(STATION[1].x - s.x, STATION[1].y - s.y) ? 0 : 1; begin('station', STATION[k], { hold: a }); want = 'station'; }
       if (a === 'algae') { if (s.algae) return say('hasball'); const f = near(s.x, s.y); if (!s.balls[f]) return say('noball'); begin('algae', algaePose(f), { f, hold: a }); }
-      if (a === 'net' || a === 'processor') { if (!s.algae) return say('needball'); s.cmd = { kind: a, rel: 0 }; want = a; eject = 0; }
+      if (a === 'net' || a === 'processor') { if (!s.algae) say('needball'); s.cmd = { kind: a, rel: 0 }; want = a; eject = 0; }
       if (a === 'climb') { if (s.left != null && s.left > 30) return say('early'); if (s.climbed) return; s.cage = CAGES.reduce((a2, q) => Math.abs(q.y - s.y) < Math.abs(a2.y - s.y) ? q : a2); begin('climb', { ...s.cage, x: s.cage.x - 26 * IN }, { hold: a }); want = 'climb'; }
       if (a === 'stow') end();
     }
@@ -101,7 +101,7 @@
         if (dist(k.target) <= RAISE) want = k.f % 2 ? 'low' : 'high';
         if (dist(k.target) <= 2 * IN && there() && s.balls[k.f]) { s.balls[k.f] = 0; s.algae = true; say('ball'); end(); }
       } else if (there()) {
-        eject += dt; if (!k.out && eject >= .1) { k.out = true; k.rel = s.t; s.algae = false; const good = k.kind === 'net' ? LOB() : ROLL(); if (good) { const p = k.kind === 'net' ? 4 : 6; s.points += p; s[k.kind === 'net' ? 'net' : 'proc']++; piece(); say(k.kind, { p }); } else { s.lost++; say('missed', { kind: k.kind }); } }
+        eject += dt; if (!k.out && eject >= .1 && !s.algae) { k.out = true; k.rel = s.t; } if (!k.out && eject >= .1) { k.out = true; k.rel = s.t; s.algae = false; const good = k.kind === 'net' ? LOB() : ROLL(); if (good) { const p = k.kind === 'net' ? 4 : 6; s.points += p; s[k.kind === 'net' ? 'net' : 'proc']++; piece(); say(k.kind, { p }); } else { s.lost++; say('missed', { kind: k.kind }); } }
         if (k.out && s.t - k.rel >= .25) end();
       }
     }

@@ -26,26 +26,41 @@ window.DRIVER = (() => {
   const buzz = (ms, k) => { const g = pad(); if (g && g.vibrationActuator && g.vibrationActuator.playEffect) g.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: k, weakMagnitude: k }).catch(() => {}); };
 
   // ---- the map: a drawn controller you can press, and what every button does ----
-  function drawPad() {
+  function padArt(mid = '') {
     const btn = (i, x, y, r, t, c) => `<g class="pb" data-i="${i}" role="img" aria-label="${PAD[i]}"><circle cx="${x}" cy="${y}" r="${r}" fill="${c || '#2b2f36'}"/><text x="${x}" y="${y + 10}" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">${t}</text></g>`;
     const bar = (i, x, y, w, h, t) => `<g class="pb" data-i="${i}" role="img" aria-label="${PAD[i]}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#2b2f36"/><text x="${x + w / 2}" y="${y + h / 2 + 10}" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">${t}</text></g>`;
     const dp = (i, x, y) => `<g class="pb" data-i="${i}" role="img" aria-label="${PAD[i]}"><rect x="${x}" y="${y}" width="46" height="46" rx="7" fill="#2b2f36"/><path d="${{ 12: 'M23 13l11 18H12z', 13: 'M23 33l11-18H12z', 14: 'M13 23l18-11v22z', 15: 'M33 23L15 12v22z' }[i]}" transform="translate(${x} ${y})" fill="#fff"/></g>`;
     const stick = (k, x, y) => `<g class="stick" data-s="${k}" data-x="${x}" data-y="${y}" role="img" aria-label="${k === 'l' ? 'Left' : 'Right'} stick"><circle cx="${x}" cy="${y}" r="62" fill="#2b2f36"/><circle class="knob" cx="${x}" cy="${y}" r="38" fill="#5b616b" stroke="#fff" stroke-width="3"/></g>`;
-    $('padsvg').innerHTML = `${bar(6, 90, 4, 150, 54, 'LT')}${bar(7, 520, 4, 150, 54, 'RT')}${bar(4, 84, 64, 180, 48, 'LB')}${bar(5, 496, 64, 180, 48, 'RB')}
-      <path d="M190 122H570C680 122 700 210 728 330C748 420 716 474 668 468C610 460 590 392 520 392H240C170 392 150 460 92 468C44 474 12 420 32 330C60 210 80 122 190 122Z" fill="#111"/>
+    return `<path d="M190 122H570C680 122 700 210 728 330C748 420 716 474 668 468C610 460 590 392 520 392H240C170 392 150 460 92 468C44 474 12 420 32 330C60 210 80 122 190 122Z" fill="#111"/>${mid}${bar(6, 90, 4, 150, 54, 'LT')}${bar(7, 520, 4, 150, 54, 'RT')}${bar(4, 84, 64, 180, 48, 'LB')}${bar(5, 496, 64, 180, 48, 'RB')}
       ${stick('l', 180, 210)}${stick('r', 480, 318)}${dp(12, 257, 252)}${dp(13, 257, 344)}${dp(14, 211, 298)}${dp(15, 303, 298)}${bar(8, 292, 178, 78, 44, 'Back').replace('font-size="28"', 'font-size="23"')}${bar(9, 390, 178, 78, 44, 'Start').replace('font-size="28"', 'font-size="23"')}
       ${btn(3, 590, 154, 28, 'Y', '#8a6a00')}${btn(2, 536, 208, 28, 'X', '#1846b8')}${btn(1, 644, 208, 28, 'B', '#b3180c')}${btn(0, 590, 262, 28, 'A', '#1d7a35')}`;
   }
+  // ---- the big picture: every button with a line to what it does ----
+  const HOW = { left: 'Hold. Drives to the left branch, lines up and scores', right: 'Hold. Drives to the right branch, lines up and scores', algae: 'Hold. Pulls the ball off the nearest face', station: 'Hold. Backs up to the nearest station and loads', net: 'Tap. Goes up and lobs the ball into the net', processor: 'Tap. Rolls the ball out low', climb: 'Hold. Opens up, then hold again on the cage to lift', stow: 'Tap. Folds up and stops what it is doing', L4: 'Tap. The top of the reef', L3: 'Tap. The upper middle', L2: 'Tap. The lower middle', L1: 'Tap. The trough at the bottom', pause: 'Tap. Starts and pauses this page' };
+  const TINT = { left: 0, right: 0, L1: 0, L2: 0, L3: 0, L4: 0, station: 1, algae: 2, net: 2, processor: 2, climb: 3, drive: 4, stow: 4, pause: 4 }, KIND = [['Score coral', '#ffc917'], ['Pick up', '#7db0ff'], ['Balls', '#4fd6b4'], ['Climb', '#ff9b8f'], ['Drive and stop', '#fff']];
+  const SPOT = { 6: [165, 31], 4: [174, 88], l: [180, 210], 8: [331, 200], 12: [280, 275], 14: [234, 321], 15: [326, 321], 13: [280, 367], 7: [595, 31], 5: [586, 88], 9: [429, 200], 3: [590, 154], 2: [536, 208], 1: [644, 208], 0: [590, 262], r: [480, 318] };
+  function poster(box, real) {
+    const map = real ? fresh() : bind, sw = real ? false : swap, on = {}; ACTS.forEach(a => on[map[a[0]].pad] = [a[1], HOW[a[0]], TINT[a[0]], a[0]]); const mv = ['Drive', 'Push where you want it to go, as you see the field', 4, 'drive'], tn = ['Turn', 'Push sideways to spin left or right', 4, 'drive']; on.l = sw ? tn : mv; on.r = sw ? mv : tn;
+    if (real) { on[9] = ['Reset "forward"', 'Tap, with the robot facing away from the driver', 4, '']; on[14] = ['Lower the fork', 'Hold. For another try after missing the cage', 3, '']; }
+    const name = k => k === 'l' ? 'Left stick' : k === 'r' ? 'Right stick' : PAD[k].replace('D-pad ', 'D-pad '), L = [6, 4, 8, 'l', 12, 14, 13, 15].filter(k => on[k]), WAY = { 8: [[660, 245]], 9: [[850, 236]], 2: [[1060, 428], [960, 328]], 15: [[696, 540]] }, Q = [7, 5, 9, 3, 1, 2, 0, 'r'].filter(k => on[k]), X = 370, Y = 120; let lines = '', text = '';
+    [[L, 0], [Q, 1]].forEach(([K, side]) => K.forEach((k, i) => {
+      const y = 44 + i * (640 / (K.length - 1 || 1)), [a, h, t, id] = on[k], x = side ? 1130 : 370, sx = SPOT[k][0] + X, sy = SPOT[k][1] + Y, c = KIND[t][1], bend = side ? 1100 - (i % 4) * 9 : 400 + (i % 4) * 9, tx = side ? 1140 : 360, an = side ? 'start' : 'end';
+      lines += `<path d="M${x} ${y}H${bend}${(WAY[k] || []).map(w => `L${w[0]} ${w[1]}`).join('')}L${sx} ${sy}" fill="none" stroke="${c}" stroke-width="3" class="wire"/>`;
+      const w = 22 + name(k).length * 11.5, bx = side ? tx : tx - w; text += `<g data-k="${k}"${id ? ` data-act="${id}"` : ''}><rect x="${bx}" y="${y - 32}" width="${w}" height="30" rx="6" fill="${c}"/><text x="${bx + w / 2}" y="${y - 10}" text-anchor="middle" font-size="20" font-weight="700" fill="#111">${name(k)}</text><text x="${side ? bx + w + 12 : bx - 12}" y="${y - 8}" text-anchor="${an}" font-size="27" font-weight="800" class="big">${a.replace(' and cancel', '')}</text><text x="${tx}" y="${y + 20}" text-anchor="${an}" font-size="17.5" class="how">${h}</text></g>`;
+    }));
+    box.innerHTML = `<svg viewBox="-90 0 1680 715" role="img" aria-label="Xbox controller with what every button does"><g transform="translate(${X} ${Y})">${padArt(`<g transform="translate(${-X} ${-Y})">${lines}</g>`)}</g>${text}</svg><div class="small"><svg viewBox="0 0 760 480" aria-hidden="true">${padArt()}</svg>${KIND.map((q, n) => { const K = [...L, ...Q].filter(k => on[k][2] === n); return K.length ? `<h3 style="color:${q[1]}">${q[0]}</h3><ul>${K.map(k => `<li><b style="background:${q[1]}">${name(k)}</b><span><strong>${on[k][0]}</strong>${on[k][1]}</span></li>`).join('')}</ul>` : ''; }).join('')}</div><p class="key" aria-hidden="true">${KIND.map(q => `<span><i style="background:${q[1]}"></i>${q[0]}</span>`).join('')}</p>`;
+  }
+  function posters() { poster($('poster')); poster($('codemap'), true); }
   function drawMap() {
     [0, 1].forEach(s => $('map' + s).innerHTML = `<li class="fixed"><b class="cap">${!!s === swap ? 'Left stick' : 'Right stick'}</b><span>${s ? 'Turn' : 'Drive'}</span><kbd>${s ? 'J L' : 'W A S D'}</kbd></li>`
       + ACTS.filter(a => a[5] === s).map(a => `<li><button type="button" data-a="${a[0]}" aria-label="${a[1]}: ${PAD[bind[a[0]].pad]} or ${keyName(bind[a[0]].key)}. Change it."><b class="cap">${PAD[bind[a[0]].pad].replace('D-pad ', 'Pad ')}</b><span>${a[1]}${a[4] ? '<small>Hold</small>' : ''}</span><kbd>${keyName(bind[a[0]].key)}</kbd></button></li>`).join(''));
-    $('swap').checked = swap;
+    $('swap').checked = swap; posters();
   }
   function teach(a) { learn = learn === a ? null : a; if (learn && playing) pause(); all('#padmap [data-a]').forEach(b => b.classList.toggle('learn', b.dataset.a === learn)); $('mapsay').textContent = learn ? `Press the controller button or key you want for "${ACTS.find(q => q[0] === a)[1]}".` : 'Pick a line to change its button.'; }
   function taught(f, v) { const old = bind[learn][f], o = ACTS.find(a => bind[a[0]][f] === v); if (o) bind[o[0]] = { ...bind[o[0]], [f]: old }; bind[learn] = { ...bind[learn], [f]: v }; store.set('map', bind); const a = learn; learn = null; drawMap(); $('mapsay').textContent = `"${ACTS.find(q => q[0] === a)[1]}" is now on ${f === 'pad' ? PAD[v] : 'the ' + keyName(v) + ' key'}.` + (o && o[0] !== a ? ` "${o[1]}" took its old place.` : ''); }
   function lights(i) {
-    all('#padsvg .pb').forEach(e => e.classList.toggle('down', i.raw[e.dataset.i])); all('#padmap [data-a]').forEach(e => e.classList.toggle('down', i.b[e.dataset.a]));
-    [['l', i.L], ['r', i.R]].forEach(([k, a]) => { const g = document.querySelector(`#padsvg [data-s=${k}]`); if (g) g.lastElementChild.setAttribute('transform', `translate(${a[0] * 26} ${a[1] * 26})`); });
+    all('#padsvg .pb,#poster .pb').forEach(e => e.classList.toggle('down', i.raw[e.dataset.i])); all('#padmap [data-a]').forEach(e => e.classList.toggle('down', i.b[e.dataset.a])); all('#poster [data-act]').forEach(e => e.classList.toggle('down', !!i.b[e.dataset.act]));
+    [['l', i.L], ['r', i.R]].forEach(([k, a]) => { const g = document.querySelector(`#padsvg [data-s=${k}]`), h = document.querySelector(`#poster>svg [data-s=${k}]`); if (h) h.lastElementChild.setAttribute('transform', `translate(${a[0] * 26} ${a[1] * 26})`); if (g) g.lastElementChild.setAttribute('transform', `translate(${a[0] * 26} ${a[1] * 26})`); });
   }
 
   // ---- playing ----
@@ -103,7 +118,8 @@ window.DRIVER = (() => {
   }
 
   // ---- wiring it up ----
-  drawPad(); drawMap(); status(null); teach(null);
+  $('padsvg').innerHTML = padArt(); drawMap();
+  document.addEventListener('click', e => { const b = e.target.closest('[data-print]'); if (!b) return; const real = b.dataset.print === 'code', d = document.createElement('div'); poster(d, real); window.SHEET.print([`<header><div><h1>What every button does</h1></div><figure>${window.SHEET.qr('drive')}<figcaption>Scan to try it</figcaption></figure></header><div class="poster">${d.innerHTML}</div>`], 'wide'); }); status(null); teach(null);
   const svg = $('padsvg'), ptr = {}, local = e => { const b = svg.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 760, (e.clientY - b.top) / b.height * 480]; };
   svg.addEventListener('pointerdown', e => { const b = e.target.closest('.pb'), s = e.target.closest('.stick'); if (!b && !s) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (x) {} ptr[e.pointerId] = b ? { b: +b.dataset.i } : { s: s.dataset.s, x: +s.dataset.x, y: +s.dataset.y }; if (b) vb[b.dataset.i] = true; else move(e); });
   svg.addEventListener('touchstart', e => { if (e.target.closest('.pb,.stick')) e.preventDefault(); }, { passive: false });
