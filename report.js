@@ -43,9 +43,9 @@ function curve(X, Y) {
 const CAM = [[0, 202, 16, 285, 46, 1], [.8, 220, 15, 270, 44, 1], [2.1, 300, 12, 135, 23, 1], [3.1, 252, 9, 235, 50, 1], [3.7, 246, 13, 270, 46, 1], [4.6, 262, 17, 300, 40, .75], [5.6, 250, 16, 310, 44, .8], [6.7, 292, 25, 320, 34, .75], [8.2, 298, 26, 320, 34, .75], [9.3, 236, 12, 225, 34, 1], [10.8, 216, 4, 180, 30, 1]];
 const camAt = [1, 2, 3, 4, 5].map(n => curve(CAM.map(c => c[0]), CAM.map(c => c[n])));
 let film = null, clock = null, pos = -1, lastT = 0, drawn = '', auto = false, slow = 0, run = 0;
-$('story').style.setProperty('--len', LEN * .6 + 1);   // how many screens tall the scroll is
+$('story').style.setProperty('--len', LEN * .8 + 1);   // how many screens tall the scroll is
 // "Play it for me" goes by the clock, so a slow phone drops frames and still finishes on time
-const SECS = BEATS.reduce((a, b) => [...a, a[a.length - 1] + b.sec], [0]), reel = curve(SECS, EDGE), unreel = q => { let a = 0, b = SECS[BEATS.length]; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; reel(m) < q ? a = m : b = m; } return a; };
+const PACE = 1.5, SECS = BEATS.reduce((a, b) => [...a, a[a.length - 1] + b.sec * PACE], [0]), reel = curve(SECS, EDGE), unreel = q => { let a = 0, b = SECS[BEATS.length]; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; reel(m) < q ? a = m : b = m; } return a; };
 $('beats').insertAdjacentHTML('beforeend', BEATS.slice(1, 7).map((b, i) => `<div class="beat run"><h2>${b.h}</h2><p>${b.t}</p></div>`).join(''));
 const beatEls = all('.beat', $('beats'));
 function makeFilm() {
