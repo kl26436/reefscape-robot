@@ -151,7 +151,7 @@
       if (F) { F.group.visible = m !== 'robot'; F.reefAlgae.forEach(function (o) { o.visible = true; }); }
       robot.visible = shadow.visible = m !== 'reef';
       place.x = place.y = place.h = place.tip = place.lift = 0; put(); clearScored(); if (path) { path.parent.remove(path); path = null; }
-      if (held) held.visible = ball.visible = false; if (ghost) ghost.visible = false; sight(null); unmark(); dirty = true;
+      if (held) held.visible = ball.visible = false; if (ghost) ghost.visible = false; sight(null); zones([]); cage(null); unmark(); dirty = true;
     }
     function clearScored() { scored.forEach(function (o) { o.parent.remove(o); }); scored = []; }
 
@@ -189,6 +189,32 @@
         eye.line.material.color.set(o.used ? 0xffffff : 0xff5a4a);
       }
       dirty = true;
+    }
+
+    // ---- for driving: boxes on the carpet, a thrown ball, and a cage that turns with the climber's fork ----
+    var boxes = [], tossed = null, turned = null;
+    function zones(list) {
+      if (!list.length && !boxes.length) return; field();
+      list.forEach(function (z, i) {
+        var b = boxes[i] || (boxes[i] = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false }))); if (!b.parent) root.add(b);
+        b.visible = true; b.scale.set(z[2], z[3], 1); b.position.set(z[0] + z[2] / 2, z[1] + z[3] / 2, 0.8); b.material.color.set(z[4] ? 0x33d17a : 0x2f62d8); b.material.opacity = z[4] ? 0.85 : 0.5;
+      });
+      for (var i = list.length; i < boxes.length; i++) boxes[i].visible = false; dirty = true;
+    }
+    function toss(a, b) { field(); if (tossed) root.remove(tossed.o); tossed = { o: F.makeAlgae(), a: a, b: b, t: performance.now() }; root.add(tossed.o); }
+    function fly(now) {
+      var k = Math.min(1, (now - tossed.t) / 650), a = tossed.a, b = tossed.b; tossed.o.position.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k + 70 * k * (1 - k) * (b[2] > 50 ? 1 : 0)); dirty = true;
+      if (k >= 1) { root.remove(tossed.o); tossed = null; }
+    }
+    // y picks the cage, psi is the fork's angle above level. The cage turns about the fork's hinge; its chain follows.
+    function cage(y, psi, lift) {
+      if (y === null) { if (turned) { turned.g.position.set(345.44, turned.y, 0); turned.g.rotation.y = 0; line(turned, 0); turned = null; dirty = true; } return; }
+      field(); turned = F.cages.filter(function (c) { return Math.abs(c.y - y) < 1; })[0]; var a = -psi * D2R, hx = 320.9 + 13.5, x = 345.44 - hx, z = -16;
+      turned.g.rotation.y = a; turned.g.position.set(hx + x * Math.cos(a) + z * Math.sin(a), turned.y, 16 + (lift || 0) - x * Math.sin(a) + z * Math.cos(a)); line(turned, a); dirty = true;
+    }
+    function line(c, a) {   // the chain, from the cage's top to the truss, in the cage's own turned axes
+      var dx = 345.44 - c.g.position.x, dz = 62 - c.g.position.z, e = new T.Vector3(dx * Math.cos(a) - dz * Math.sin(a), 0, dx * Math.sin(a) + dz * Math.cos(a)), s = new T.Vector3(0, 0, 27.5), d = e.clone().sub(s);
+      c.chain.scale.y = d.length() / 34.5; c.chain.position.copy(s).add(e).multiplyScalar(0.5); c.chain.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
     }
 
     // ---- load the robot, with real progress ----
@@ -298,7 +324,7 @@
       if (canvas.width !== Math.floor(w * r) || canvas.height !== Math.floor(h * r)) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); aim(); }
     }
     function frame(now) {
-      requestAnimationFrame(frame); size(); if (tw) tw(now); if (anim) anim(now); if (on.tick) on.tick(now);
+      requestAnimationFrame(frame); size(); if (tw) tw(now); if (anim) anim(now); if (tossed) fly(now); if (on.tick) on.tick(now);
       if (dirty && canvas.clientWidth) { renderer.render(scene, camera); dirty = false; }
     }
     aim(); requestAnimationFrame(frame);
@@ -321,7 +347,7 @@
         if (!ghost && o) { ghost = new T.Mesh(new T.BoxGeometry(34.5, 34.5, 30), new T.MeshBasicMaterial({ color: 0x9db8ff, transparent: true, opacity: 0.5, depthWrite: false })); root.add(ghost); }
         if (ghost) { ghost.visible = !!o; if (o) { ghost.position.set(o.x, o.y, 15); ghost.rotation.z = o.h; } } dirty = true;
       },
-      sight: sight,
+      sight: sight, zones: zones, toss: toss, cage: cage,
       algae: function (list) { field(); F.reefAlgae.forEach(function (o, i) { o.visible = list[i]; }); dirty = true; },
       scored: function (list) { clearScored(); list.forEach(function (e) { var o = F.scoredAt(e.branch, e.level); if (o) scored.push(o); }); dirty = true; },
       path: function (pts) { field(); if (path) path.parent.remove(path); path = new T.Line(new T.BufferGeometry().setFromPoints(pts.map(function (p) { return new T.Vector3(p[0], p[1], 0.6); })), new T.LineBasicMaterial({ color: 0xffc917 })); F.group.add(path); dirty = true; }

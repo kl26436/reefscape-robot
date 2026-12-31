@@ -130,11 +130,12 @@
     var BX = 345.44;
     box(g, M.alu, [12, W + 24, 12], [BX, W / 2, 68]);
     [-6, W + 6].forEach(function (y) { box(g, M.alu, [12, 12, 74], [BX, y, 37]); });
+    var cages = [];
     function cage(y, m) {
-      var C = frame(BX, y, 0);
+      var C = frame(BX, y, 0); cages.push({ y: y, g: C });
       [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (s) { tube(C, m, [s[0] * 3.03, s[1] * 3.03, 3.5], [s[0] * 3.03, s[1] * 3.03, 27.5], 0.66, 8); });
       box(C, m, [6.75, 6.75, 0.2], [0, 0, 3.6]); box(C, m, [6.75, 6.75, 0.2], [0, 0, 27.4]);
-      tube(C, M.alu, [0, 0, 27.5], [0, 0, 62], 0.25, 6);
+      cages[cages.length - 1].chain = tube(C, M.alu, [0, 0, 27.5], [0, 0, 62], 0.25, 6);
     }
     [200.0, 242.9, 285.9].forEach(function (y) { cage(y, M.blue); });
     [117.0, 74.1, 31.1].forEach(function (y) { cage(y, M.red); });
@@ -175,7 +176,7 @@
       }
       return best;
     }
-    return { group: g, tags: tags, reefAlgae: reefAlgae, scoredAt: scoredAt, nearestFace: nearestFace, makeCoral: makeCoral, makeAlgae: makeAlgae,
+    return { group: g, cages: cages, tags: tags, reefAlgae: reefAlgae, scoredAt: scoredAt, nearestFace: nearestFace, makeCoral: makeCoral, makeAlgae: makeAlgae,
       mat: mat, M: M, netX: BX, netZ: 80, Z: Z };
   };
 })();

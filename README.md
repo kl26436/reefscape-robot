@@ -4,6 +4,8 @@ An interactive report on a robot designed for REEFSCAPE, the 2025 FRC game: what
 
 **Read it here: https://kl26436.github.io/reefscape-robot/**
 
+You can also [drive the robot](https://kl26436.github.io/reefscape-robot/#drive) with an Xbox controller, a keyboard or a touch screen.
+
 It covers the game strategy, the choice of robot, the design, CAD, math, build steps, wiring and code. The robot is an off-season practice design and has not been built.
 
 ## What is in here

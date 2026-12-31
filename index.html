@@ -20,7 +20,7 @@
 <header class="bar">
   <a class="name" href="#home"><b data-brand-text="number"></b> <span data-brand-text="name"></span></a>
   <nav id="nav" aria-label="Chapters">
-    <a href="#game">Game</a><a href="#type">Robot type</a><a href="#concept">Concept</a><a href="#design">Design</a><a href="#cad">CAD</a><a href="#math">Math</a><a href="#build">Build</a><a href="#code">Code</a>
+    <a href="#game">Game</a><a href="#type">Robot type</a><a href="#concept">Concept</a><a href="#design">Design</a><a href="#cad">CAD</a><a href="#math">Math</a><a href="#build">Build</a><a href="#code">Code</a><a href="#drive">Drive</a>
   </nav>
 </header>
 
@@ -39,12 +39,13 @@
   <section class="in chapters" id="chapters" aria-label="Chapters" tabindex="-1">
     <a href="#game"><b>Game</b><span>The top level is always open, so the trip sets the score.</span><em>Plan a match</em></a>
     <a href="#type"><b>Robot type</b><span>One layout covers every job we ranked as a must.</span><em>Rank the jobs</em></a>
-    <a href="#concept"><b>Concept</b><span>Coral goes in the back and out the front.</span><em>Drive the concept</em></a>
+    <a href="#concept"><b>Concept</b><span>Coral goes in the back and out the front.</span><em>Move the concept</em></a>
     <a href="#design"><b>Design</b><span>The layout held up. Seven details did not.</span><em>See each mechanism</em></a>
     <a href="#cad"><b>CAD</b><span>The design is finished, and it is 1.5 lb too heavy.</span><em>Take it apart</em></a>
     <a href="#math"><b>Math</b><span>With the elevator up, half a g is enough to tip it over.</span><em>Tip it over</em></a>
     <a href="#build"><b>Build</b><span>130 parts, and an order that cannot be shuffled.</span><em>Put it together</em></a>
     <a href="#code"><b>Code</b><span>It puts three coral on the top level by itself, in simulation.</span><em>Watch it run</em></a>
+    <a href="#drive"><b>Drive</b><span>Hold one trigger and it lines itself up. Try to beat 17 pieces.</span><em>Drive the robot</em></a>
   </section>
   <section class="in">
     <h2>Take the files</h2>
@@ -798,6 +799,50 @@ controller.leftTrigger().and(playing)
   </section>
   <section class="in doubt"><h2>What could prove this wrong</h2><p>A real camera. The simulator's picture arrives instantly and a real one is late. At 3 m/s, that delay alone is about 7 cm of error, more than twice what the release check allows.</p></section>
 </article>
+
+<!-- ============ DRIVE ============ -->
+<article data-view="drive" hidden>
+  <header class="in top">
+    <h1>Hold one trigger and it lines itself up. Try to beat 17 pieces</h1>
+    <p class="lead">Plug in an Xbox controller and drive the robot. The buttons, speeds and arm moves are the ones in the robot's code.</p>
+  </header>
+  <section class="play">
+    <div class="in drivebox">
+      <p id="padsay" role="status"></p>
+      <div class="picks" id="dkind" role="group" aria-label="What to play"><button type="button" data-k="practice" aria-pressed="true">Free practice</button><button type="button" data-k="match" aria-pressed="false">Full match</button><label id="autobox" hidden>Auto <select id="autopick"></select></label></div>
+      <div class="arena" id="arena">
+        <div class="slot tall" data-slot="drive"></div>
+        <div class="hud"><span><b id="dclock">Practice</b></span><span><b id="dpts">0</b> points</span><span id="dlevel" aria-label="Level it will score on"><b>L1</b><b>L2</b><b>L3</b><b>L4</b></span><span>Holding <b id="dhold">Coral</b></span></div>
+        <p class="hudsay" id="drivesay" aria-live="polite">Press Drive to start.</p>
+        <div id="result" class="result" hidden></div>
+      </div>
+      <div class="deck"><button type="button" class="go" id="dgo">Drive</button><button type="button" id="dagain">Start over</button><button type="button" id="dfull">Full screen</button>
+        <div class="picks" id="dcam" role="group" aria-label="Camera"><button type="button" data-k="driver" aria-pressed="true">Driver station</button><button type="button" data-k="follow" aria-pressed="false">Behind the robot</button><button type="button" data-k="top" aria-pressed="false">From above</button></div></div>
+      <div class="padmap" id="padmap">
+        <div class="padhead"><h2>Controller map</h2><p id="mapsay" role="status">Pick a line to change its button.</p></div>
+        <ul id="map0"></ul>
+        <svg id="padsvg" viewBox="0 0 760 480" role="group" aria-label="An Xbox controller you can press"></svg>
+        <ul id="map1"></ul>
+        <div class="padfoot"><label class="ck"><input type="checkbox" id="swap">Swap the sticks</label><button type="button" id="mapreset">Use the robot's own buttons</button></div>
+      </div>
+    </div>
+  </section>
+  <section class="in cols">
+    <div><h2>What to practice</h2>
+      <p>The robot does the lining up, so the driver's job is choosing. Good drivers decide the next branch before they leave the station, and hold the button early so the robot takes the whole path.</p>
+      <p>Balls are the other choice. L3 stays blocked until the ball on that face is gone, and so does L2 on every other face. Taking a ball costs a few seconds now and opens branches for the rest of the match.</p>
+      <p>Speed matters too. With the elevator up, the code only lets the robot speed up and slow down gently, so it does not tip. You can feel that when you carry a ball to the net.</p></div>
+    <div><h2>What is real in here</h2>
+      <div class="scroll"><table><thead><tr><th>The same as the code</th><th>Made simple for this page</th></tr></thead><tbody>
+      <tr><td>What each button does, and when</td><td>No other robots, and only our half of the field</td></tr>
+      <tr><td>Top speed, and how hard it may brake with the elevator up</td><td>The wheels never slip, and it always knows where it is</td></tr>
+      <tr><td>How fast the arm moves, and the angles it has to avoid</td><td>A human player is always ready with a coral</td></tr>
+      <tr><td>The path around the reef and the spot it scores from</td><td>It lines itself up on the cage. On the real robot, the driver does that</td></tr></tbody></table></div>
+      <p>To check it, we gave this page the same trip as a recorded run of the real code. From coral in hand to coral on branch D took 2.2 s here and 2.3 s there.</p>
+      <p class="dls"><a href="https://github.com/kl26436/ClaudeBot/blob/main/src/main/java/frc/robot/RobotContainer.java">The buttons in the code</a></p></div>
+  </section>
+  <section class="in doubt"><h2>What could prove this wrong</h2><p>A real match. Here nobody is defending, and every coral arrives on time. If a driver scores 17 pieces on this page, expect fewer on a real field.</p></section>
+</article>
 </main>
 <p id="toast" role="status" hidden></p>
 <dialog id="sheet" aria-label="Drawing"><div class="sheetbar"><b id="sheetname"></b><button type="button" id="sheetclose">Close</button></div><div class="sheetview"><img id="sheetimg" alt=""></div></dialog>
@@ -826,6 +871,8 @@ controller.leftTrigger().and(playing)
 <script src="tagview.js"></script>
 <script src="plan.js"></script>
 <script src="concept.js"></script>
+<script src="drive-sim.js"></script>
+<script src="drive.js"></script>
 <script src="report.js"></script>
 <script src="app.js"></script>
 </body>

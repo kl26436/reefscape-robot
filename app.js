@@ -3,7 +3,7 @@
 const $ = i => document.getElementById(i), all = (s, r = document) => [...r.querySelectorAll(s)];
 const fmt = (x, d = 0) => x.toFixed(d).replace('-', '−'), deg = x => fmt(x) + '°';
 const CH = [['game', 'The top level is always open, so the trip sets the score'], ['type', 'One layout covers every job we ranked as a must'], ['concept', 'Coral goes in the back and out the front'], ['design', 'The layout held up. Seven details did not'],
-  ['cad', 'The design is finished, and it is 1.5 lb too heavy'], ['math', 'With the elevator up, half a g is enough to tip it over'], ['build', '130 parts, and an order that cannot be shuffled'], ['code', 'It puts three coral on the top level by itself']];
+  ['cad', 'The design is finished, and it is 1.5 lb too heavy'], ['math', 'With the elevator up, half a g is enough to tip it over'], ['build', '130 parts, and an order that cannot be shuffled'], ['code', 'It puts three coral on the top level by itself'], ['drive', 'Hold one trigger and it lines itself up. Try to beat 17 pieces']];
 const bar = (name, val, w, o = {}) => `<div class="b ${o.cls || ''}"><span>${name}</span><b>${val}</b><div class="t"><i style="width:${Math.max(0, Math.min(100, w))}%"></i>${o.mark ? `<u style="left:${o.mark}%"></u>` : ''}</div>${o.note ? `<span class="lim">${o.note}</span>` : ''}</div>`;
 const press = (box, b) => all('button', box).forEach(x => x.setAttribute('aria-pressed', x === b));
 
@@ -270,7 +270,7 @@ $('playrun').onclick = () => { if (!run) return; if (t >= run.end) { t = 0; show
 $('scrub').oninput = () => { play(false); t = +$('scrub').value / 1000 * run.end; show(); play(false); };
 $('runs').onclick = e => { const b = e.target.closest('button'); if (b) { pickRun(+b.dataset.i); play(true); } };
 const chartSize = new ResizeObserver(() => chart()); chartSize.observe($('chart'));
-fetch('data/runs.json').then(r => r.json()).then(r => { runs = r; window.REPORT.runs(r, at2); $('runs').innerHTML = runs.map((q, i) => `<button type="button" data-i="${i}">${q.label}</button>`).join(''); pickRun(0); }).catch(() => { $('now').textContent = 'The recordings did not load. Reload the page to try again.'; });
+fetch('data/runs.json').then(r => r.json()).then(r => { runs = r; window.REPORT.runs(r, at2); window.DRIVER.runs(r); $('runs').innerHTML = runs.map((q, i) => `<button type="button" data-i="${i}">${q.label}</button>`).join(''); pickRun(0); }).catch(() => { $('now').textContent = 'The recordings did not load. Reload the page to try again.'; });
 $('copy').onclick = () => navigator.clipboard.writeText($('src').textContent).then(() => $('copy').textContent = 'Copied', () => $('copy').textContent = 'Select the text to copy it');
 
 // ---------- moving between chapters ----------
@@ -278,13 +278,14 @@ function enter() {
   if (!st) return; const slot = document.querySelector(`[data-slot="${view}"]`);
   $('stage').hidden = !slot; if (slot) slot.append($('stage'));
   $('load').hidden = view === 'game' || st.ready(); if (robotFailed) $('load').hidden = view === 'game';
-  st.focus(null); st.mode(view === 'game' ? 'reef' : view === 'code' ? 'run' : 'robot'); press($('subs'), $('subs').children[0]);
+  st.focus(null); st.mode(view === 'game' ? 'reef' : view === 'code' || view === 'drive' ? 'run' : 'robot'); press($('subs'), $('subs').children[0]);
   if (view === 'game') { st.algae(on); st.view({ az: 118, el: 18, d: 265, x: 176.75, y: 33, z: -158.5 }, 0); }
   if (view === 'design') mech < 0 ? change(cur) : part(mech);
   if (view === 'cad') { press($('poses'), $('poses').children[0]); go('stow'); }
   if (window.REPORT) window.REPORT.enter(view, st);
   if (view === 'math') { tipNow = 0; st.view({ az: 8, el: 7, d: 290, y: 46 }); tip(); }
   if (view === 'code' && run) { setRun(); fieldCam(0); show(); }
+  if (view === 'drive') window.DRIVER.enter(st); else window.DRIVER.leave();
 }
 function route(first) {
   const k = location.hash.slice(1), n = CH.findIndex(c => c[0] === k); view = n < 0 ? 'home' : k; play(false);
@@ -298,7 +299,7 @@ try {
     change: joints, algae: ballTap, pickable: () => view === 'cad',
     pick: p => $('part').textContent = p ? `${p.label} (${p.sub.toLowerCase()})` : 'Tap a part to name it.',
     tick: now => {
-      window.REPORT.tick(now);
+      window.REPORT.tick(now); if (view === 'drive') window.DRIVER.tick(now);
       if (view === 'math' && Math.abs(tipGoal - tipNow) > .05) { tipNow += (tipGoal - tipNow) * .09; st.place({ tip: tipNow }); }
       if (playing) { if (lastNow) t = Math.min(run.end, t + (now - lastNow) / 1000); lastNow = now; show(); if (t >= run.end) play(false); }
     },
