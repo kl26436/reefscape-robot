@@ -3,7 +3,7 @@
 const $ = i => document.getElementById(i), all = (s, r = document) => [...r.querySelectorAll(s)];
 const fmt = (x, d = 0) => x.toFixed(d).replace('-', '−'), deg = x => fmt(x) + '°';
 const CH = [['game', 'The top level is always open, so the trip sets the score'], ['type', 'One layout covers every job we ranked as a must'], ['concept', 'Coral goes in the back and out the front'], ['design', 'The layout held up. Seven details did not'],
-  ['cad', 'The design is finished, and it is 1.5 lb too heavy'], ['math', 'With the elevator up, half a g is enough to tip it over'], ['build', '130 parts, and an order that cannot be shuffled'], ['code', 'It puts three coral on the top level by itself'], ['drive', 'Hold one trigger and it lines itself up. Try to beat 17 pieces'], ['pit', 'Eight steps say whether it is ready to play']];
+  ['cad', 'The design is finished, and it is 1.4 lb under the limit'], ['math', 'With the elevator up, half a g is enough to tip it over'], ['build', '130 parts, and an order that cannot be shuffled'], ['code', 'It puts three coral on the top level by itself'], ['drive', 'Hold one trigger and it lines itself up. Try to beat 17 pieces'], ['pit', 'Eight steps say whether it is ready to play']];
 const bar = (name, val, w, o = {}) => `<div class="b ${o.cls || ''}"><span>${name}</span><b>${val}</b><div class="t"><i style="width:${Math.max(0, Math.min(100, w))}%"></i>${o.mark ? `<u style="left:${o.mark}%"></u>` : ''}</div>${o.note ? `<span class="lim">${o.note}</span>` : ''}</div>`;
 const press = (box, b) => all('button', box).forEach(x => x.setAttribute('aria-pressed', x === b));
 
@@ -107,7 +107,7 @@ const CHANGES = [
   ['Cameras', 5, 'stow', 'Three cameras: two on the mast and one high at the back.', 'One camera, low in the nose.', 'The reef tags are only 12.1 in off the carpet, so one low camera sees them at scoring distance. That is fewer boxes, wires and pounds.', { az: 12, el: 8, d: 110, y: 16 }],
   ['Sensors', 2, 'station', 'Light beams that a coral breaks as it passes.', 'Distance sensors on the robot\'s data network.', 'No extra wires have to run up a moving elevator.'],
   ['L4 pose', 2, 'l4', 'Wrist at −50°, 87 in up.', 'Wrist at −53°, 90.5 in up.', 'Worked out again from the real travel of the elevator. It uses every inch, so it is the first pose to test on a real reef.'],
-  ['Weight', null, 'stow', '106 lb, estimated.', '116.5 lb, modeled.', 'Fasteners were counted, bought parts were weighed, and stops, brackets and springs were added.'],
+  ['Weight', null, 'stow', '106 lb, estimated.', '113.6 lb, modeled.', 'Fasteners were counted, bought parts were weighed, and stops, brackets and springs were added.'],
 ];
 $('changes').innerHTML = CHANGES.map((c, i) => `<button type="button" data-i="${i}">${c[0]}</button>`).join('');
 const MECH = [
@@ -164,9 +164,9 @@ function keep() {
 let kd = false;
 const kpt = e => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform($('keep').getScreenCTM().inverse()); if (st) { st.set({ c: Math.max(0, Math.min(66, (q.x - 50) / 5)), th: Math.max(-90, Math.min(75, 75 - (q.y - 20) / 1.4)), psi: 90, tray: 0, apart: 0 }); press($('poses'), null); } };
 $('keep').onpointerdown = e => { kd = true; $('keep').setPointerCapture(e.pointerId); kpt(e); }; $('keep').onpointermove = e => { if (kd) kpt(e); }; $('keep').onpointerup = $('keep').onpointercancel = () => kd = false;
-const W = [['Drivebase', 37.69], ['Elevator', 32.151], ['Wrist and claw', 12.93], ['Climber', 12.88], ['Funnel', 6.851], ['Fasteners', 6.08], ['Wiring', 4], ['Electronics', 3.95]];
+const W = [['Drivebase', 35.88], ['Elevator', 31.18], ['Wrist and claw', 12.93], ['Climber', 12.88], ['Funnel', 6.65], ['Fasteners', 6.17], ['Wiring', 4], ['Electronics', 3.95]];
 function weight() {
-  const thin = $('thin').checked, w = W.map(([n, x], i) => [n, x - (thin && !i ? 3.6 : 0)]), t = w.reduce((a, x) => a + x[1], 0);
+  const thin = $('thin').checked, w = W.map(([n, x], i) => [n, x - (thin && !i ? 1.7 : 0)]), t = w.reduce((a, x) => a + x[1], 0);
   $('weight').innerHTML = w.map(([n, x]) => bar(n, fmt(x, 1) + ' lb', x / 40 * 100)).join('') + bar('<strong>Whole robot</strong>', fmt(t, 1) + ' lb', t / 125 * 100, { cls: t > 115 ? 'over' : 'hi', mark: 92, note: 'The line is the 115 lb limit. This bar has its own scale.' });
   $('weightsay').textContent = t > 115 ? `${fmt(t - 115, 1)} lb over. It would not pass inspection.` : `${fmt(115 - t, 1)} lb under the limit.`; $('weightsay').classList.toggle('bad', t > 115);
 }

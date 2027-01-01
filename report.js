@@ -120,7 +120,7 @@ btns('csubs', Object.entries(PIECE).map(([k, v]) => [k, v[0]]));
 function pick(k) { piece = k; press($('csubs'), all('button', $('csubs')).find(b => b.dataset.k === k)); $('cnote').innerHTML = which === 'B' && !k ? '<p>This is a rough study of the same robot with rollers that pick coral up off the floor. It only gets built if the throw test works.</p>' : k ? `<p>${PIECE[k][1]}</p>` : '<p>Pick a piece to fade the rest.</p>'; if (cv()) cv().setFocus(k); }
 on('csubs', k => pick(k)); pick('');
 $('cexp').onchange = e => cv() && cv().setExplode(e.target.checked); $('cenv').onchange = e => cv() && cv().setEnvelope(e.target.checked); $('cfld').onchange = e => cv() && cv().setField(e.target.checked);
-const GUESS = [['Drivebase and electronics', 52, 41.6], ['Elevator', 19, 32.2], ['Climber', 13, 12.9], ['Wrist and claw', 11, 12.9], ['Cameras, wiring, fasteners', 6, 10.1], ['Funnel', 5, 6.9]];
+const GUESS = [['Drivebase and electronics', 52, 39.8], ['Elevator', 19, 31.2], ['Climber', 13, 12.9], ['Wrist and claw', 11, 12.9], ['Cameras, wiring, fasteners', 6, 10.2], ['Funnel', 5, 6.7]];
 $('cweight').innerHTML = GUESS.map(g => bar(g[0], g[1] + ' lb', g[1] / 55 * 100)).join('');
 $('guess').innerHTML = GUESS.map(g => `<div class="two"><strong>${g[0]}</strong>${bar('Guess', g[1] + ' lb', g[1] / 55 * 100)}${bar('CAD', fmt(g[2], 1) + ' lb', g[2] / 55 * 100, { cls: 'hi' })}</div>`).join('');
 

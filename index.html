@@ -42,7 +42,7 @@
     <a href="#type"><b>Robot type</b><span>One layout covers every job we ranked as a must.</span><em>Rank the jobs</em></a>
     <a href="#concept"><b>Concept</b><span>Coral goes in the back and out the front.</span><em>Move the concept</em></a>
     <a href="#design"><b>Design</b><span>The layout held up. Seven details did not.</span><em>See each mechanism</em></a>
-    <a href="#cad"><b>CAD</b><span>The design is finished, and it is 1.5 lb too heavy.</span><em>Take it apart</em></a>
+    <a href="#cad"><b>CAD</b><span>The design is finished, and it is 1.4 lb under the limit.</span><em>Take it apart</em></a>
     <a href="#math"><b>Math</b><span>With the elevator up, half a g is enough to tip it over.</span><em>Tip it over</em></a>
     <a href="#build"><b>Build</b><span>130 parts, and an order that cannot be shuffled.</span><em>Put it together</em></a>
     <a href="#code"><b>Code</b><span>It puts three coral on the top level by itself, in simulation.</span><em>Watch it run</em></a>
@@ -51,7 +51,7 @@
   </section>
   <section class="in">
     <h2>Take the files</h2>
-    <p class="dls"><a class="dl" href="files/step/reefscape_robot_complete.step" download>Whole robot, STEP <small>33 MB</small></a><a href="#cad" data-to="cadfiles">All CAD and drawings</a><a href="https://github.com/kl26436/ClaudeBot">Robot code on GitHub</a></p>
+    <p class="dls"><a class="dl" href="files/step/reefscape_robot_complete.step" download>Whole robot, STEP <small>27 MB</small></a><a href="#cad" data-to="cadfiles">All CAD and drawings</a><a href="https://github.com/kl26436/ClaudeBot">Robot code on GitHub</a></p>
   </section>
   <section class="in sure">
     <h2>How sure are we?</h2>
@@ -314,8 +314,8 @@
     </div>
     <div>
       <h2>What it would cost</h2>
-      <p>A floor pickup replaces the funnel, which weighs 6.9 lb. It adds a set of rollers that swings out over the bumper, and an indexer that turns the coral end-on. That is one more mechanism than we planned to finish.</p>
-      <p>The robot is already 1.5 lb over. If the pickup and indexer came to 14 lb, it would be about 8.6 lb over, so something else would have to go. The thinner frame rails give back 3.6 lb.</p>
+      <p>A floor pickup replaces the funnel, which weighs 6.7 lb. It adds a set of rollers that swings out over the bumper, and an indexer that turns the coral end-on. That is one more mechanism than we planned to finish.</p>
+      <p>The robot is only 1.4 lb under. If the pickup and indexer came to 14 lb, it would be about 6 lb over, so something else would have to go. Even thinner frame rails would give back only 1.7 lb.</p>
       <p class="small"><i class="k guess">Assumed</i> The 14 lb is a placeholder. We have not designed this robot.</p>
     </div>
   </section>
@@ -441,9 +441,9 @@
   </section>
   <section class="in cols">
     <div><h2>Our guess against the real weight</h2><div id="guess" class="bars"></div></div>
-    <div><h2>Where the ten pounds came from</h2>
-      <p>The elevator is the big miss: 19 lb guessed, 32 lb modeled. The model has chains, ropes, bearing blocks, two gearbox plates and a brace on each side.</p>
-      <p>The drivebase went the other way: 52 lb guessed, 42 lb modeled. Without that luck the robot would be about 12 lb over, not 1.5.</p>
+    <div><h2>Where the extra eight pounds came from</h2>
+      <p>The elevator is the big miss: 19 lb guessed, 31 lb modeled. The model has chains, ropes, bearing blocks, two gearbox plates and a brace on each side.</p>
+      <p>The drivebase went the other way: 52 lb guessed, 40 lb modeled. Without that luck the robot would be about 11 lb over the limit.</p>
       <p>The lesson for the next concept: bought parts are easy to look up, so look them up. Then add a line for everything that holds something else on.</p>
       <p class="small"><i class="k guess">Assumed</i> at the concept, <i class="k model">Modeled</i> now.</p></div>
   </section>
@@ -464,7 +464,7 @@
 <!-- ============ CAD ============ -->
 <article data-view="cad" hidden>
   <header class="in top">
-    <h1>The design is finished, and it is 1.5 lb too heavy</h1>
+    <h1>The design is finished, and it is 1.4 lb under the limit</h1>
     <p class="lead">Every plate, hole and bracket is modeled. Move the joints, pull the robot apart, or tap any part to find out what it is.</p>
   </header>
   <section class="play">
@@ -494,20 +494,21 @@
     <div>
       <h2>Where the weight is</h2>
       <div id="weight" class="bars"></div>
-      <label class="ck"><input type="checkbox" id="thin"> Make the frame rails thinner, 1/8 in to 1/16 in wall</label>
+      <label class="ck"><input type="checkbox" id="thin"> Make the frame rails thinner still, 3/32 in to 1/16 in wall</label>
       <p class="verdict" id="weightsay" aria-live="polite"></p>
     </div>
     <div>
-      <h2>Why it is over</h2>
-      <p>The concept was estimated at 106 lb. The model came out at 116.5. Three things made the difference: we counted the fasteners and did not guess them, we used the makers' real weights, and the concept never had stops, brackets, mounts or springs.</p>
-      <p>Thinner rails would fix it. We have not made that change yet. The frame takes the hits in a match, so the thinner tube should be checked first.</p>
-      <p class="small"><i class="k model">Modeled</i> except 4 lb of wiring, which is <i class="k guess">Assumed</i>. The battery and bumpers do not count toward the 115 lb limit.</p>
+      <h2>How it got under</h2>
+      <p>The concept was estimated at 106 lb. The first full model came out at 116.5, which was 1.5 over the limit. Three things made the difference: we counted the fasteners and did not guess them, we used the makers' real weights, and the concept never had stops, brackets, mounts or springs.</p>
+      <p>Punched tube fixed it. Every frame, elevator and funnel tube is now stock WCP punched tube, and the frame rails went from a 1/8 in wall to 3/32 in. That took out about 3 lb.</p>
+      <p>It costs strength. By our estimate a rail now starts to bend at about 3,000 lb of side load, where the old one took about 7,000 lb. We do not know how hard real hits are, so have a mentor check the rails before building. The 1/16 in wall would take about 1,900 lb.</p>
+      <p class="small"><i class="k model">Modeled</i> except 4 lb of wiring, which is <i class="k guess">Assumed</i>. Side loads are <i class="k calc">Calculated</i> for one 20 in rail, with the hit spread along it. The battery and bumpers do not count toward the 115 lb limit.</p>
     </div>
   </section>
   <section class="in" id="cadfiles">
     <h2>Get the CAD files</h2>
     <p>STEP models open in Onshape, Fusion or SolidWorks. Set the units to inches. Flat patterns and print files are with each part in the <a href="#build">Build chapter</a>.</p>
-    <div class="scroll"><table class="files"><thead><tr><th>Part of the robot</th><th>3D model</th><th>Drawings</th></tr></thead><tbody><tr><td>Whole robot</td><td><a class="dl" href="files/step/reefscape_robot_complete.step" download>STEP <small>33 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_robot_layout_weight.pdf" download>PDF <small>115 KB</small></a></td></tr><tr><td>Drivebase</td><td><a class="dl" href="files/step/reefscape_drivebase_revG.step" download>STEP <small>3 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_drivebase_revG.pdf" download>PDF <small>203 KB</small></a></td></tr><tr><td>Elevator</td><td><a class="dl" href="files/step/reefscape_elevator_revJ.step" download>STEP <small>19 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_elevator_revJ.pdf" download>PDF <small>350 KB</small></a></td></tr><tr><td>Wrist and claw</td><td><a class="dl" href="files/step/reefscape_wrist_claw_revE.step" download>STEP <small>9 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_wrist_claw_revE.pdf" download>PDF <small>461 KB</small></a></td></tr><tr><td>Funnel</td><td><a class="dl" href="files/step/reefscape_funnel_revF.step" download>STEP <small>2 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_funnel_revF.pdf" download>PDF <small>192 KB</small></a></td></tr><tr><td>Climber</td><td><a class="dl" href="files/step/reefscape_climber_revD.step" download>STEP <small>4 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_climber_revD.pdf" download>PDF <small>264 KB</small></a></td></tr><tr><td>Electronics</td><td><a class="dl" href="files/step/reefscape_electronics_revD.step" download>STEP <small>2 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_electronics_revD.pdf" download>PDF <small>144 KB</small></a></td></tr><tr><td>Bumpers</td><td><a class="dl" href="files/step/reefscape_bumpers_revC.step" download>STEP <small>900 KB</small></a></td><td><a class="dl" href="files/drawings/reefscape_bumpers_revC.pdf" download>PDF <small>83 KB</small></a></td></tr><tr><td>Rivets, screws and nuts</td><td><a class="dl" href="files/step/reefscape_fasteners.step" download>STEP <small>900 KB</small></a></td><td></td></tr></tbody></table></div>
+    <div class="scroll"><table class="files"><thead><tr><th>Part of the robot</th><th>3D model</th><th>Drawings</th></tr></thead><tbody><tr><td>Whole robot</td><td><a class="dl" href="files/step/reefscape_robot_complete.step" download>STEP <small>27 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_robot_layout_weight.pdf" download>PDF <small>70 KB</small></a></td></tr><tr><td>Drivebase</td><td><a class="dl" href="files/step/reefscape_drivebase_revH.step" download>STEP <small>2 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_drivebase_revH.pdf" download>PDF <small>175 KB</small></a></td></tr><tr><td>Elevator</td><td><a class="dl" href="files/step/reefscape_elevator_revK.step" download>STEP <small>18 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_elevator_revK.pdf" download>PDF <small>243 KB</small></a></td></tr><tr><td>Wrist and claw</td><td><a class="dl" href="files/step/reefscape_wrist_claw_revF.step" download>STEP <small>10 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_wrist_claw_revF.pdf" download>PDF <small>307 KB</small></a></td></tr><tr><td>Funnel</td><td><a class="dl" href="files/step/reefscape_funnel_revG.step" download>STEP <small>3 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_funnel_revG.pdf" download>PDF <small>128 KB</small></a></td></tr><tr><td>Climber</td><td><a class="dl" href="files/step/reefscape_climber_revE.step" download>STEP <small>4 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_climber_revE.pdf" download>PDF <small>168 KB</small></a></td></tr><tr><td>Electronics</td><td><a class="dl" href="files/step/reefscape_electronics_revE.step" download>STEP <small>2 MB</small></a></td><td><a class="dl" href="files/drawings/reefscape_electronics_revE.pdf" download>PDF <small>60 KB</small></a></td></tr><tr><td>Bumpers</td><td><a class="dl" href="files/step/reefscape_bumpers_revD.step" download>STEP <small>900 KB</small></a></td><td><a class="dl" href="files/drawings/reefscape_bumpers_revD.pdf" download>PDF <small>52 KB</small></a></td></tr><tr><td>Rivets, screws and nuts</td><td><a class="dl" href="files/step/reefscape_fasteners.step" download>STEP <small>1 MB</small></a></td><td></td></tr></tbody></table></div>
     <p class="small">Nothing here has been built. Check it against real parts before cutting metal.</p>
   </section>
   <section class="in">
@@ -572,7 +573,7 @@
         <div class="picks" id="bracen" role="group" aria-label="Braces"><button type="button" data-n="0">No brace</button><button type="button" data-n="1">One side</button><button type="button" data-n="2">Both sides</button></div>
         <label class="sl">How hard it stops or gets hit <output id="o-bg"></output><input type="range" id="bg" min="0.2" max="3" step="0.1" value="1"></label>
         <p class="verdict" id="bracesay" aria-live="polite"></p>
-        <details><summary>Show the math</summary><p>At 1 g each upright carries 15.1 lb sideways and 577 lb·in of twist at the top of the mast. A 2 × 1 in tube with 1/16 in walls has EI of 1,860,000 lb·in². With no brace, the mast top moves 0.31 in and tilts 0.016 rad, and the carriage, 50.4 in higher, moves 1.1 in. A brace 27.25 in up cuts that to 0.29 in. The stress is about 5,950 psi without a brace, against 35,000 psi that the tube can take.</p><p><i class="k calc">Calculated</i> by hand and checked with a beam model, which agreed to about 10%.</p></details>
+        <details><summary>Show the math</summary><p>At 1 g each upright carries 15.1 lb sideways and 577 lb·in of twist at the top of the mast. A 2 × 1 in tube with 1/16 in walls has EI of 1,860,000 lb·in². With no brace, the mast top moves 0.31 in and tilts 0.016 rad, and the carriage, 50.4 in higher, moves 1.1 in. A brace 27.25 in up cuts that to 0.29 in. The stress is about 5,950 psi without a brace, against 35,000 psi that the tube can take.</p><p>These numbers are for plain tube. The punched tube the robot now uses bends a little more easily, and this check has not been run again for it.</p><p><i class="k calc">Calculated</i> by hand and checked with a beam model, which agreed to about 10%.</p></details>
       </div>
       <svg id="mast" viewBox="0 0 340 312" class="fit" role="img" aria-label="The mast from the front, leaning. The lean is drawn larger than it is"></svg>
     </div>
@@ -654,8 +655,8 @@
       </ul></div>
     <div><h2>Seven holes do almost everything</h2>
       <div class="scroll"><table><thead><tr><th>Hole</th><th>Drill</th><th>For</th></tr></thead><tbody>
-      <tr><td>0.159 in</td><td>#21</td><td>Tapping #10-32</td></tr><tr class="hl"><td>0.161 in</td><td>#20</td><td>5/32 in rivet</td></tr><tr class="hl"><td>0.196 in</td><td>#9</td><td>A #10 screw passing through</td></tr><tr><td>0.201 in</td><td>#7</td><td>Tapping 1/4-20</td></tr><tr><td>0.257 in</td><td>F</td><td>A 1/4 in screw passing through</td></tr><tr><td>0.297 in</td><td>19/64</td><td>#10-32 rivnut</td></tr><tr><td>0.391 in</td><td>25/64</td><td>1/4-20 rivnut</td></tr></tbody></table></div>
-      <p>We chose #10-32 screws and 5/32 in rivets for most joints. Fewer kinds means fewer drills to change and a smaller box in the pit.</p></div>
+      <tr><td>0.159 in</td><td>#21</td><td>Tapping #10-32</td></tr><tr class="hl"><td>0.161 in</td><td>#20</td><td>5/32 in rivet</td></tr><tr class="hl"><td>0.196 in</td><td>#9</td><td>A #10 screw passing through, or a 3/16 in rivet</td></tr><tr><td>0.201 in</td><td>#7</td><td>Tapping 1/4-20</td></tr><tr><td>0.257 in</td><td>F</td><td>A 1/4 in screw passing through</td></tr><tr><td>0.297 in</td><td>19/64</td><td>#10-32 rivnut</td></tr><tr><td>0.391 in</td><td>25/64</td><td>1/4-20 rivnut</td></tr></tbody></table></div>
+      <p>WCP punched tube comes with 0.196 in holes every 1/2 in, so much of the drilling is already done. Rivets that go in those holes are 3/16 in, and the rest are 5/32 in. Fewer kinds means fewer drills to change and a smaller box in the pit.</p></div>
   </section>
   <section class="play">
     <div class="in">
@@ -688,7 +689,7 @@
       <tr><td>No shorts</td><td>Right polarity everywhere, and neither wire touches the frame</td><td>This is the mistake that ends a robot</td></tr>
       <tr><td>Each CAN bus, power off</td><td>About 60 ohm between yellow and green</td><td>Two 120 ohm ends side by side make 60. A reading of 120 means one end is missing</td></tr>
       <tr><td>Every device</td><td>Has its own number and current firmware</td><td>Two devices with one number both misbehave</td></tr>
-      <tr><td>Weight and height</td><td>Under 115 lb and 42 in</td><td>The model says 116.5 lb and 38.9 in</td></tr>
+      <tr><td>Weight and height</td><td>Under 115 lb and 42 in</td><td>The model says 113.6 lb and 39.2 in</td></tr>
       <tr><td>Elevator, by hand</td><td>Slides its full 66 in, and the home switch reads at the bottom</td><td>Two lift motors face each other, so one must run backward</td></tr>
       <tr><td>Wrist, slowly</td><td>Raise the carriage 1.25 in first. The stops are at −93° and +77°</td><td>With the carriage down, the wrist hits the camera</td></tr>
       <tr><td>Funnel</td><td>Tilt the robot 10° and fire the latch. The tray swings fully open</td><td>It has to clear the way for the climb</td></tr>
