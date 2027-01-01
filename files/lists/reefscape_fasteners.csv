@@ -1,5 +1,5 @@
 Fastener,Size,Where (packages joined),Count in the model
-"#10-32 flat head screw, 82 deg",x 0.5,elevator,3
+"#10-32 flat head screw, 82 deg",x 0.5,elevator,5
 #10-32 rivnut,,climber + electronics,4
 #10-32 rivnut,,drivebase + electronics,8
 #10-32 screw,x 0.375,climber,4
@@ -13,7 +13,7 @@ Fastener,Size,Where (packages joined),Count in the model
 #10-32 screw,x 0.5,climber + electronics,4
 #10-32 screw,x 0.5,drivebase,4
 #10-32 screw,x 0.5,drivebase + electronics,8
-#10-32 screw,x 0.5,elevator,39
+#10-32 screw,x 0.5,elevator,37
 #10-32 screw,x 0.5,elevator + wrist,2
 #10-32 screw,x 1,climber,4
 #10-32 screw,x 1.25,drivebase,9
